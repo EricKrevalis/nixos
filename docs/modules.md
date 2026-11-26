@@ -53,4 +53,4 @@ the exceptions that bundle a bit more:
 | gpu specific | `modules/optional/nvidia.nix` or a new hardware module |
 | laptop specific | `modules/optional/laptop.nix` or `home/optional/laptop.nix` |
 | one machine only | `hosts/<host>/configuration.nix` or `hosts/<host>/home.nix` |
-| new toggle | a boolean in `flake.nix` common, `lib.mkIf settings.<toggle>` in the module |
+| new toggle | a boolean in `flake.nix` common and the starter host, a role toggle in every host block, a hardware toggle only on hosts with the hardware, `lib.mkIf settings.<toggle>` in the module |

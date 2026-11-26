@@ -72,12 +72,15 @@
     in
     {
       nixosConfigurations = {
+        # role toggles always listed, unused ones at false. hardware toggles only on hosts with that hardware.
         desktop = mkHost (common // {
           hostname = "desktop";
-          nvidia = true; # RTX 3060 Ti
           gaming = true;
           work = true;
+          nvidia = true; # RTX 3060 Ti
           arkenfox = true;
+          llm = false;
+          recording = false;
           sshIdentities = common.sshIdentities // {
             "git.haw-hamburg.de" = "id_ed25519_haw";
           };
@@ -85,11 +88,12 @@
 
         surface = mkHost (common // {
           hostname = "surface";
-          nvidia = false;
           gaming = true;
           work = true;
           arkenfox = true;
           laptop = true;
+          llm = false;
+          recording = false;
           sshIdentities = common.sshIdentities // {
             "git.haw-hamburg.de" = "id_ed25519_haw";
           };

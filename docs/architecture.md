@@ -14,15 +14,19 @@ the old base/polish/dev layers are gone.
 the system is built to work as one piece, so it ships as one piece: everything shared is always on.
 only what really splits off cleanly is a toggle: hardware (`nvidia`, `laptop`) and machine roles (`gaming`, `work`, `arkenfox`, `llm`, `recording`).
 
-the toggles live in `flake.nix` per host:
+the toggles live in `flake.nix` per host.
+role toggles are always listed, unused ones at false.
+hardware toggles only show up on hosts with that hardware, the desktop has no `laptop` line:
 
 ```nix
 desktop = mkHost (common // {
-  hostname = "desktop";
-  nvidia   = true;
-  gaming   = true;
-  work     = true;
-  arkenfox = true;
+  hostname  = "desktop";
+  gaming    = true;
+  work      = true;
+  nvidia    = true;
+  arkenfox  = true;
+  llm       = false;
+  recording = false;
 });
 ```
 
