@@ -2,7 +2,8 @@
 
 ## the flake
 
-`flake.nix` holds a `common` attrset shared by every host (username, timezone, locale, git config, toggles) and a `mkHost` function that builds a nixos system from `common` merged with per-host overrides.
+`flake.nix` holds a `common` attrset every host shares: username, timezone, locale, git config, toggles.
+`mkHost` next to it builds a nixos system from `common` merged with the host's overrides.
 
 the merged result is `settings`, passed to every module through `specialArgs`.
 so any module can read `settings.username`, `settings.nvidia` and so on without importing anything.
@@ -11,7 +12,7 @@ so any module can read `settings.username`, `settings.nvidia` and so on without 
 
 the old base/polish/dev layers are gone.
 the system is built to work as one piece, so it ships as one piece: everything shared is always on.
-only what genuinely splits off cleanly is a toggle, hardware (`nvidia`) and machine roles (`gaming`, `work`, `arkenfox`).
+only what really splits off cleanly is a toggle: hardware (`nvidia`, `laptop`) and machine roles (`gaming`, `work`, `arkenfox`, `llm`, `recording`).
 
 the toggles live in `flake.nix` per host:
 
@@ -34,14 +35,16 @@ a misspelled toggle is a missing attribute, so it fails at eval, never silently.
 modules/            system side, one file per domain
   default.nix       entry, imports everything
   boot/network/locale/desktop/audio/storage/fonts/stylix/packages/users/nix .nix
-  optional/         gaming.nix, nvidia.nix, work.nix, guarded by their toggle
+  optional/         gaming.nix, nvidia.nix, work.nix, laptop.nix, llm.nix, recording.nix, guarded by their toggle
 home/               home manager side, one file per program
   default.nix       entry, imports everything
   theme/shell/ssh/git/foot/fuzzel/sway/... .nix
   optional/         gaming.nix, arkenfox.nix, guarded by their toggle
 ```
 
-the unit rule: home splits per program (one file answers "how is X configured"), modules per domain (system options rarely belong to one program and only make sense jointly, the session launch spans getty, sway, pam and portals in `desktop.nix`).
+the unit rule: home splits per program. one file answers "how is X configured".
+modules split per domain. system options rarely belong to one program, they only make sense together.
+the session launch is the example, it spans getty, sway, pam and portals in `desktop.nix`.
 
 host specific config (hardware, drive mounts, monitor layout) lives under `hosts/<host>/`, not in the modules.
 the modules stay portable across machines.

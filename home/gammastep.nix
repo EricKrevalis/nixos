@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  # night light. fixed times, no geoclue daemon or location in the repo
+  # night light. fixed times, no geoclue daemon or location in the repo.
   services.gammastep = {
     enable = true;
     tray = true; # gammastep-indicator, a tray icon on the same schedule

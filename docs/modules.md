@@ -12,10 +12,10 @@ what each file holds and where new things go.
 - `audio.nix`: pipewire stack, bluetooth.
 - `storage.nix`: thunar plus volman and archive plugins, gvfs, tumbler, udisks2, fwupd toggle (off).
 - `fonts.nix`: the explicit font set, default packages off.
-- `stylix.nix`: system-wide theming, the forest base16 palette.
+- `stylix.nix`: system-wide theming from the gruvbox-material-dark-medium bundle, pinned fonts. keeps the scheme package out of gc.
 - `packages.nix`: system packages (core cli, desktop tooling, global toolchains) and the nixpkgs config.
 - `users.nix`: the user account, zsh system wide so it works as the login shell.
-- `nix.nix`: flakes, store optimization, weekly gc, sops-nix age key config.
+- `nix.nix`: flakes, store optimization, the nix-community cache, weekly gc, channels off, sops-nix age key config.
 
 ## modules/optional/ (toggled)
 
@@ -23,6 +23,8 @@ what each file holds and where new things go.
 - `nvidia.nix` (`nvidia`): proprietary driver, modesetting, open kernel modules, the wlroots env vars and `--unsupported-gpu` fed through the launch hooks.
 - `work.nix` (`work`): eduvpn client, teams, the vpn network tweaks.
 - `laptop.nix` (`laptop`): brightnessctl for backlight control.
+- `llm.nix` (`llm`): ollama. nvidia hosts get the gpu server plus the cuda cache, everything else only the client, for a server on another machine.
+- `recording.nix` (`recording`): obs studio, virtual camera off.
 
 ## home/ (one file per program, all always on)
 
@@ -39,7 +41,7 @@ the exceptions that bundle a bit more:
 
 - `gaming.nix` (`gaming`): steam fullscreen rule, mangohud.
 - `arkenfox.nix` (`arkenfox`): the hardened firefox profile, user.js, ublock, theme.
-- `laptop.nix` (`laptop`): brightness keybinds via brightnessctl.
+- `laptop.nix` (`laptop`): brightness keybinds via brightnessctl, the performance profile menu behind the waybar battery pill.
 
 ## where new things go
 

@@ -5,9 +5,9 @@ opt.number = true
 opt.relativenumber = true -- distances for quick j/k jumps, absolute on the current line
 
 opt.mouse = "a"
-opt.showmode = false -- mode lives in the statusline later, not the command line
+opt.showmode = false -- lualine shows the mode, not the command line
 
--- yank/paste through the system clipboard, served by wl-clipboard on wayland
+-- yank/paste through the system clipboard, served by wl-clipboard on wayland.
 opt.clipboard = "unnamedplus"
 
 opt.breakindent = true -- wrapped lines keep their indent
@@ -30,13 +30,13 @@ opt.inccommand = "split" -- live preview of :substitute
 opt.cursorline = true
 opt.scrolloff = 10 -- keep 10 lines of context above and below the cursor
 
--- 2-space indent, tabs expanded to spaces
+-- 2-space indent, tabs expanded to spaces.
 opt.expandtab = true
 opt.shiftwidth = 2
 opt.tabstop = 2
 opt.softtabstop = 2
 
--- treesitter folds, files open fully expanded so folding only happens on demand
+-- treesitter folds, files open fully expanded so folding only happens on demand.
 opt.foldmethod = "expr"
 opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevelstart = 99

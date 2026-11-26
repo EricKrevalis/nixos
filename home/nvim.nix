@@ -1,10 +1,10 @@
 { config, pkgs, ... }:
 
 {
-  # the target writes only into programs.neovim, a wrapper unused here
+  # the target writes only into programs.neovim, a wrapper unused here.
   stylix.targets.neovim.enable = false;
 
-  # palette as lua data, lua/plugins/colorscheme.lua feeds it to base16-nvim
+  # palette as lua data, lua/plugins/colorscheme.lua feeds it to base16-nvim.
   xdg.dataFile."nvim/stylix-colors.lua".text =
     let c = config.lib.stylix.colors.withHashtag; in
     ''
@@ -16,14 +16,14 @@
       }
     '';
 
-  # out-of-store symlink to the live repo, lua edits are instant, lazy writes lazy-lock.json back. neovim from packages.nix
+  # out-of-store symlink to the live repo, lua edits are instant, lazy writes lazy-lock.json back. neovim from packages.nix.
   xdg.configFile."nvim".source =
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/.config/nixos/configs/nvim";
 
   # treesitter grammars and queries for neovim, both from one nvim-treesitter package.
   # mismatched sources let a query reference a node the parser lacks (the except* skew).
-  # no compiler here, grammars are prebuilt; symlinkJoin merges the per-lang .so into one dir.
+  # no compiler here, grammars are prebuilt. symlinkJoin merges the per-lang .so into one dir.
   xdg.dataFile."nvim/treesitter/parser".source =
     "${pkgs.symlinkJoin {
       name = "nvim-treesitter-grammars";
@@ -55,11 +55,11 @@
     "${pkgs.vimPlugins.nvim-treesitter}/runtime/queries";
 
   # markdown-preview.nvim, its node app prebuilt.
-  # lazy loads it from here by path, skipping the plugin's own download, a dynamically linked binary that won't run on nixos.
+  # lazy loads it from here by path, skipping the plugin's own download. that one is a dynamically linked binary, won't run on nixos.
   # the preview server runs on the system nodejs from modules/packages.nix.
   xdg.dataFile."nvim/mkdp".source = pkgs.vimPlugins.markdown-preview-nvim;
 
-  # no warnings on loose files without a compile db, -Wall covers the useful ones
+  # no warnings on loose files without a compile db, -Wall covers the useful ones.
   xdg.configFile."clangd/config.yaml".text = ''
     CompileFlags:
       Add:
@@ -87,7 +87,7 @@
     typstyle             # typst
     rustfmt              # rust
     prettier             # js/ts/json
-    # typst cli for compile/watch outside the editor, tinymist embeds its own compiler
+    # typst cli for compile/watch outside the editor, tinymist embeds its own compiler.
     typst
     websocat # relays the typst preview to the browser
   ];

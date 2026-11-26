@@ -1,22 +1,27 @@
 # firefox
 
 my firefox is arkenfox-hardened and fully declarative.
-home-manager owns it and the profile gets rebuilt from the repo every time, so i can wipe ~/.config/mozilla, run `nrs`, and it comes back exactly the same.
-none of what's in the repo is sensitive (it's prefs and uBlock filter settings, no passwords or cookies, those never lived here), so it can sit in a public repo fine.
+home-manager owns it, the profile gets rebuilt from the repo every time. wipe ~/.config/mozilla, run `nrs`, it comes back exactly the same.
+nothing in the repo is sensitive, it's prefs and uBlock filter settings.
+passwords and cookies never lived here. a public repo is fine.
 
 how it splits: firefox is installed on every host and is the default browser, set in home/firefox.nix.
 no enterprise policy anywhere, that file is just firefox.enable, so firefox never says "managed by your organization".
-the arkenfox hardening sits in home/optional/arkenfox.nix, gated by the `arkenfox` toggle (off by default), so a fork gets a plain firefox and opts into my hardened profile only if it flips the toggle.
-mullvad-browser is still installed too, the extra hardened-browsing option, just no longer the default.
+the arkenfox hardening sits in home/optional/arkenfox.nix behind the `arkenfox` toggle, off by default. a fork gets a plain firefox unless it flips the toggle.
+mullvad-browser is still installed as a second hardened browser, just not the default anymore.
 
 ## where the bits live
 
-- `configs/firefox/user.js`, the arkenfox base, straight from their repo. i don't touch this by hand, `updater.sh` refreshes it (see bumping arkenfox below).
+- `configs/firefox/user.js`, the arkenfox base, straight from their repo. never edited by hand, `updater.sh -n` refreshes it (see bumping arkenfox below).
 - `configs/firefox/user-overrides.js`, my prefs on top (quad9 dns, forcing gpu compositing, killing urlbar suggestions, ai off, clear-on-close). this is the file i actually edit for prefs.
 - `configs/firefox/updater.sh`, arkenfox's own updater, a copy kept here. only used to bump user.js.
 - `configs/firefox/ublock-adminsettings.json`, my uBlock config, exported from the dashboard.
-- `configs/firefox/natural_forest_green-1.0.xpi`, the theme. a copy lives in the repo because it's an obscure addon that could vanish from amo. uBlock gets no copy, it's huge and never going away, so i pull it by hash instead. both go into the profile as the signed amo xpi untouched, a profile install checks signatures so i can't repack them.
-- `home/optional/arkenfox.nix`, where it's all wired up: the `programs.firefox` block with the profile, the prefs i let nix manage, and uBlock + the theme dropped into the profile via `extensions.packages`. gated by the `arkenfox` toggle. firefox's own enable and the default-browser default live in `home/firefox.nix`, every host gets those.
+- `configs/firefox/natural_forest_green-1.0.xpi`, the theme.
+  a copy lives in the repo, it's an obscure addon that could vanish from amo.
+  uBlock gets no copy, it's huge and not going anywhere. pulled by hash instead.
+  both go into the profile as the untouched signed xpi from amo. a profile install checks signatures, no repacking.
+- `home/optional/arkenfox.nix`, where it's all wired up: the `programs.firefox` block with the profile, the prefs nix manages, and uBlock plus the theme dropped into the profile via `extensions.packages`.
+  firefox's own enable and the default browser setting live in `home/firefox.nix`, every host gets those.
 - `configs/firefox/README.md`, the by-hand setup guide for a non-nix box, see handing it to a friend below. it sits with the files it documents, so a fork gets it too.
 
 ## why it's built this way
@@ -35,14 +40,14 @@ locale is pinned to en-US so firefox stops nagging me to install the en-CA/en-GB
 
 ## turning it on in a fork
 
-the hardening is a toggle now, so a fork doesn't copy anything, it flips `arkenfox = true` in its flake common (or per host) and gets my profile.
-to make it theirs:
+the hardening is a toggle, a fork doesn't copy anything. it flips `arkenfox = true` in its flake common (or per host) and gets my profile.
+to make it your own:
 
 - swap `configs/firefox/user-overrides.js` for your own prefs. keep the arkenfox base or refresh it, your call.
 - replace `ublock-adminsettings.json` with your own (uBlock dashboard, backup to file, drop the timeStamp line).
 - the extension ids and the pinned uBlock url/hash are mine, change them in `home/optional/arkenfox.nix`.
 
-firefox is the default browser whether or not arkenfox is on, a host can point web at a different browser in its own home file if it wants.
+firefox is the default browser whether or not arkenfox is on, a host can set a different default in its own home file.
 
 ## handing it to a non-nix friend
 
@@ -58,21 +63,32 @@ extensions and uBlock's config are different now: nix installs the extension but
 by case:
 
 uBlock filters or rules:
-- change it in the uBlock dashboard, it persists on its own, nothing else to do.
-- `ublock-adminsettings.json` in the repo is only the seed a fresh profile imports by hand. it does not auto-apply, so it can lag what i'm running. when i want the fresh-profile baseline to match: backup to file from the dashboard, drop the export over the json, delete the timeStamp line. that refreshes the seed, the live browser already had the change.
+- change them in the uBlock dashboard, they persist on their own.
+- `ublock-adminsettings.json` in the repo is only the seed a fresh profile imports by hand. it never auto-applies, can lag behind what's running.
+- to bring the seed up to date: backup to file from the dashboard, drop the export over the json, delete the timeStamp line. the live browser already has the change.
 
 arkenfox or firefox prefs:
-- my own prefs (a `user_pref` line) live in `user-overrides.js`. that's the file for prefs.
-- a few prefs i hand to nix directly (locale, theme, the profile-db toggle) are in the `programs.firefox` block in `home/optional/arkenfox.nix`, in `profiles.<name>.settings`.
-- bumping arkenfox: `cd configs/firefox && ./updater.sh -n -d`. it pulls the latest arkenfox user.js over `user.js`. `-n` keeps it pristine (no overrides merged in, they stay their own file), `-d` skips the script self-update prompt. review `git diff user.js`, then `nrs`. don't run the updater against the live profile, nix owns that copy and would just overwrite it.
+- my own prefs (`user_pref` lines) live in `user-overrides.js`, that's the file for prefs.
+- a few prefs go to nix directly (locale, theme, the profile-db toggle), in `profiles.<name>.settings` in the `programs.firefox` block of `home/optional/arkenfox.nix`.
+- bumping arkenfox: `cd configs/firefox && ./updater.sh -n -d` pulls the latest arkenfox over `user.js`.
+  `-n` keeps it pristine, no overrides merged in, nix appends them itself. `-d` skips the script's self-update prompt.
+  review `git diff user.js`, then `nrs`.
+  never run the updater against the live profile. nix owns that copy, the next switch overwrites it.
 
-search engines, extensions:
-- these aren't prefs, they live in binary/sqlite so they can't go in user.js. search engines are the `search.engines` block in `home/optional/arkenfox.nix` (the engine list and the hidden builtins), extensions are the `extensions.packages` list in the same block. cookie keep-logged-in exceptions aren't managed anymore, that needed policy, i set them in the browser and they persist.
+search engines:
+- not prefs. firefox keeps them in its own compressed file, they can't go in user.js.
+- the `search.engines` block in `home/optional/arkenfox.nix` holds the engine list and the hidden builtins.
+
+cookie exceptions:
+- keep-logged-in exceptions aren't managed anymore, that needed policy. set them in the browser, they persist.
 
 extensions:
-- new uBlock version: grab the url and hash from the amo api (`https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/`, fields current_version.file .url and .hash) and update the fetchurl in `home/optional/arkenfox.nix`.
-- new addon: add its signed amo xpi to `extensions.packages` with its id (pin by hash like uBlock, or keep a copy of the xpi in `configs/firefox/` if it's niche). must be the signed xpi, a profile install checks signatures, a repack would void them.
+- the list is `extensions.packages` in `home/optional/arkenfox.nix`.
+- new uBlock version: grab the url and hash from the amo api (`https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/`, fields `current_version.file.url` and `.hash`) and update the fetchurl there.
+- new addon: add its signed amo xpi to `extensions.packages` with its id. pin it by hash like uBlock, or keep a copy in `configs/firefox/` if it's niche.
+  it has to be the signed xpi. a repack voids the signature, the profile install rejects it.
 
 start from scratch:
-- `rm -rf ~/.config/mozilla ~/.cache/mozilla`, then `nrs`. prefs, ublock and the theme come back on their own, then i import ublock-adminsettings.json once for the filters.
-- one catch: if nothing else in the config changed, home-manager's activation unit doesn't re-run on that `nrs`, so a bare wipe-then-rebuild can come back empty. any real config change repopulates it fine. a new machine always rebuilds clean.
+- `rm -rf ~/.config/mozilla ~/.cache/mozilla`, then `nrs`. prefs, ublock and the theme come back on their own. import ublock-adminsettings.json once for the filters.
+- one catch: if nothing else in the config changed, home-manager's activation unit doesn't rerun on that `nrs`. a bare wipe and rebuild can come back empty.
+  any real config change fills it back in. a new machine always builds clean.

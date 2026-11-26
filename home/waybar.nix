@@ -1,7 +1,7 @@
 { config, settings, lib, ... }:
 
 {
-  # per-host workspace dots, filled by hosts/<host>/home.nix next to its monitor layout
+  # per-host workspace dots, filled by hosts/<host>/home.nix next to its monitor layout.
   options.host.persistentWorkspaces = lib.mkOption {
     type = lib.types.attrsOf (lib.types.listOf lib.types.str);
     default = { };
@@ -72,7 +72,7 @@
         "icon-size"         = 9;
         spacing             = 8;
         "reverse-direction" = true;
-        # tray's own tooltip popup steals hover focus and drops the pill's :hover background
+        # tray's own tooltip popup steals hover focus and drops the pill's :hover background.
         tooltip             = false;
       };
 
@@ -116,7 +116,7 @@
         tooltip        = false;
       };
 
-      # click opens the profile picker
+      # click opens the profile picker.
       battery = {
         states = { warning = 20; critical = 10; };
         format          = "{capacity}% {icon}";
@@ -127,8 +127,8 @@
       };
     });
 
-    # xdg.configFile writes style.css directly, stylix's waybar target has no programs.waybar module to hook into
-    # css layout is hand-tuned, colors interpolated from config.lib.stylix.colors below
+    # xdg.configFile writes style.css directly, stylix's waybar target has no programs.waybar module to hook into.
+    # css layout is hand-tuned, colors interpolated from config.lib.stylix.colors below.
     xdg.configFile."waybar/style.css".text =
       let
         c = config.lib.stylix.colors;

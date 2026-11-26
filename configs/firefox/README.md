@@ -1,7 +1,8 @@
 # hardened firefox, by hand
 
 the non-nix way to set up this firefox: arkenfox prefs, ublock with my filters, the theme, the search engines.
-on a nixos machine the arkenfox module does all of this declaratively, a plain firefox on any other box has none of it, so this is the manual checklist.
+on nixos the arkenfox module does all of this declaratively.
+a plain firefox on any other machine has none of it, hence this checklist.
 the files it refers to sit right here in this folder.
 
 no enterprise policy anywhere, so nothing here makes firefox say "managed by your organization" and every setting stays yours to change.

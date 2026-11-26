@@ -5,7 +5,7 @@ return {
   event = "VeryLazy",
   opts = {
     options = {
-      theme = "auto",          -- follows the colorscheme, revisit at the stylix pass
+      theme = "auto",          -- follows the colorscheme, so the stylix palette too
       globalstatus = true,     -- one bar for all splits, not one per window
       section_separators = "", -- flat, no powerline glyphs
       component_separators = "",

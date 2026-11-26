@@ -11,7 +11,7 @@
     };
   };
 
-  # delta as git's diff pager, home-side to stay next to the git config, not in systemPackages
+  # delta as git's diff pager, home-side to stay next to the git config, not in systemPackages.
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
@@ -21,7 +21,7 @@
     };
   };
 
-  # delta as lazygit's pager. pagers array, not the old paging object (0.62+)
+  # delta as lazygit's pager. pagers array, not the old paging object (0.62+).
   programs.lazygit = {
     enable = true;
     settings = {

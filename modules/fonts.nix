@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # explicit font set
+  # explicit font set.
   fonts = {
     enableDefaultPackages = false;
     packages = with pkgs; [
@@ -13,17 +13,17 @@
       noto-fonts-cjk-serif         # cjk serif counterpart
       noto-fonts-color-emoji       # emoji
     ];
-    # point the generic family aliases at the font set, atkinson first then noto for missing glyphs
+    # point the generic family aliases at the font set, atkinson first then noto for missing glyphs.
     fontconfig.defaultFonts = {
       sansSerif = [ "Atkinson Hyperlegible Next" "Noto Sans" ];
       serif     = [ "Atkinson Hyperlegible Next" "Noto Serif" ];
       monospace = [ "Atkinson Hyperlegible Mono" "Symbols Nerd Font Mono" ];
       emoji     = [ "Noto Color Emoji" ];
     };
-    # the aliases above only reach apps asking for "monospace", ones naming a concrete family (foot, stylix) skip them
-    # append symbols to every request, picked only for nerd icons the named font lacks, else those fall to dejavu
-    # strong binding, a weak one loses the icon slot back to dejavu
-    # generic serif renders sans, no serif face used by default
+    # the aliases above only reach apps asking for "monospace", ones naming a concrete family (foot, stylix) skip them.
+    # append symbols to every request, picked only for nerd icons the named font lacks, else those fall to dejavu.
+    # strong binding, a weak one loses the icon slot back to dejavu.
+    # generic serif renders sans, no serif face used by default.
     fontconfig.localConf = ''
       <?xml version="1.0"?>
       <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">

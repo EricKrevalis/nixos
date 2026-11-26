@@ -10,7 +10,7 @@
     workspace number 1
   '';
 
-  # waybar workspace dots, mirrors the assignment above
+  # waybar workspace dots, mirrors the assignment above.
   host.persistentWorkspaces = {
     "1" = [ "eDP-1" ]; "2" = [ "eDP-1" ]; "3" = [ "eDP-1" ]; "4" = [ "eDP-1" ]; "5" = [ "eDP-1" ];
   };

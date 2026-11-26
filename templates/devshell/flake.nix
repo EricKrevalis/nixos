@@ -6,8 +6,8 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
     in {
-      # uncomment what fits
-      # packages is just a list, mix languages if needed
+      # uncomment what fits.
+      # packages is just a list, mix languages if needed.
       devShells.${system}.default = pkgs.mkShell {
         packages = [
           # python

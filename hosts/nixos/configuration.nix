@@ -1,6 +1,6 @@
 { ... }:
 
-# the toggles live in flake.nix common, not here
+# the toggles live in flake.nix common, not here.
 {
   imports = [
     ./hardware-configuration.nix

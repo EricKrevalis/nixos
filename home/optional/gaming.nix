@@ -1,8 +1,8 @@
 { settings, lib, config, ... }:
 
-# home-side gaming tooling, enabled by the gaming toggle
+# home-side gaming tooling, enabled by the gaming toggle.
 lib.mkIf settings.gaming {
-  # proton/xwayland windows tile by default, force them fullscreen. class is steam_app_<id>
+  # proton/xwayland windows tile by default, force them fullscreen. class is steam_app_<id>.
   wayland.windowManager.sway.config.window.commands = [
     {
       criteria.class = "^steam_app_[0-9]+$";
@@ -10,12 +10,11 @@ lib.mkIf settings.gaming {
     }
   ];
 
-  # the overlay below is tuned for low visibility, stylix's target would also force its own
-  # alpha/background_alpha/font_size. colors pulled by hand instead, same role mapping the
-  # target itself uses, alpha/font_size kept local.
+  # overlay tuned for low visibility, stylix's target would also force its own alpha/background_alpha/font_size.
+  # colors pulled by hand instead, same role mapping the target uses. alpha/font_size kept local.
   stylix.targets.mangohud.enable = false;
 
-  # enable installs mangohud and manages the conf, so the package isn't in systemPackages
+  # enable installs mangohud and manages the conf, so the package isn't in systemPackages.
   programs.mangohud = {
     enable = true;
     settings =

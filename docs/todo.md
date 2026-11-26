@@ -8,11 +8,11 @@ refs: https://github.com/swaywm/sway/wiki/Useful-add-ons-for-sway
       https://github.com/Alexays/Waybar/wiki/Examples
 
 ## TODO:
-- [!] rebuilds close to an hour on the surface, cut local compiles, details in the builds section.
+- [!] surface kernel still compiles locally, ~2h whenever it changes. next up a weekly ci job that caches it, details in the builds section.
 - [ ] discord (vesktop) screenshare still a bit buggy, wayland screencast portal/pipewire, details in the gaming section.
 
 ## testing / work-in-progress:
-- [?] stylix live, palette seeded from docs/colors.md, the PROVISIONAL slots (base00/05/06/07/0A/0D) need tuning on the live system. visual pass: foot, fuzzel, mako, zathura, gtk apps, fzf, lazygit, swaylock. waybar, sway, firefox and nvim stay exempt. btop and bat unthemed for now, system packages without home config. decide later: waybar exempt for good or its css colors generated from the palette.
+- [?] stylix live on the gruvbox-material-dark-medium bundle, no overrides. visual pass: foot, fuzzel, mako, zathura, gtk apps, fzf, lazygit, swaylock, bat, btop. firefox and mangohud stay off stylix, waybar, the sway borders and nvim read the palette themselves.
 - [?] cfgs/keybinds in current stack (py, sh, lua, md / nvim / sway / plugins)
 - [?] typst stack (tinymist + typstyle + browser preview)
 - [?] jupyter (jupyterlab in a firefox window, default kernel from nix, opened from nvim)
@@ -20,6 +20,7 @@ refs: https://github.com/swaywm/sway/wiki/Useful-add-ons-for-sway
 - [?] dev buildout, editor and toolchains, the full task list in the dev section
 - [?] preview fix landed, typst/md open a dedicated firefox instance, :q closes it, verifying in use
 - [?] teams screenshares from others blank, gpu forced back on, check in a call, details in the work section
+- [?] zed editor, first run checks in the dev section
 
 ## base:
 
@@ -46,7 +47,6 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 - [ ] cliphist skips password copies, the wl-paste watcher in home/sway.nix stores everything to ~/.cache/cliphist/db now
 - [ ] torrent client, wires magnet:// + .torrent, unhandled now
 - [ ] note taking: notesnook (essential plan for checklists) or standard notes free (plain text), undecided
-- [ ] file sync: syncthing
 
 ## specialized:
 
@@ -67,6 +67,9 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 - [ ] typescript: tsc global, typescript-language-server + prettier, ts/tsx grammar. formatter choice prettier over biome, verify attrs
 - [ ] go: go toolchain global (gofmt and gopls builtin), gopls lsp, goimports format, go grammar
 - [ ] sql/postgres: postgres engine (always-on local service vs per-project devShell tbd), sqls lsp over postgres-lsp, sqlfluff format on the postgres dialect, sql grammar
+- [?] zed editor in home/zed.nix. vim mode, relative numbers, format on demand, ai left on, telemetry off, stylix theme.
+  language servers come from home/nvim.nix through path lookup, npm ones run on the nix node.
+  first run: extensions install (nix, lua, toml, typst, marksman, bash is built in now), lsp attaches on nix, rust, python, the ai panel works.
 - [ ] ultra lategame: pi harness, ponytail/caveman, maybe open LLM, huge optimizations
 
 ### nvim, to explore later:
@@ -79,7 +82,7 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 - [ ] luasnip + friendly-snippets: snippet library, blink's builtin covers the basics for now
 - [ ] render-markdown: in-buffer markdown rendering
 - [ ] direnv plugin: nvim opened from thunar, fuzzel or yazi misses the project devShell, gets the system lsp and toolchain instead. load the file's .envrc per buffer, compare plugins first
-- [ ] docs/nvim.md: write up the dev-layer decisions (treesitter from nix, blink lua matcher, basedpyright + ruff, format on demand)
+- [ ] docs/nvim.md: write up the dev setup decisions (treesitter from nix, blink lua matcher, basedpyright + ruff, format on demand)
 
 ### gaming:
 - [ ] steam rebuilds its shader cache every reboot, re-validates and re-processes vulkan shaders on boot, investigate the cache setup
@@ -91,7 +94,10 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 - [ ] fan/clock control on wayland, nvidia-settings is useless there (needs Xorg), LACT is the lead candidate, research in depth
 
 ### work:
-- [?] teams: other people's screenshares show nothing. teams-for-linux turns the gpu off on native wayland unless set explicitly, webgl goes with it. modules/optional/work.nix writes /etc/teams-for-linux/config.json with performance.disableGpu false. after nrs and a teams restart, watch someone share in a call. gpu is on if `pgrep -af "type=gpu-process" | grep -c use-gl=disabled` prints 0. still blank: not the gpu, revert and keep digging. whole teams window blank: revert, try the xwayland route (ozone-platform x11 + wayland.xwaylandOptimizations)
+- [?] teams: other people's screenshares show nothing.
+  teams-for-linux turns the gpu off on native wayland unless set explicitly, webgl goes with it. modules/optional/work.nix writes /etc/teams-for-linux/config.json with performance.disableGpu false.
+  test: after nrs and a teams restart, watch someone share in a call. the gpu is on if `pgrep -af "type=gpu-process" | grep -c use-gl=disabled` prints 0.
+  still blank: not the gpu, revert and keep digging. whole teams window blank: revert, try the xwayland route (ozone-platform x11 + wayland.xwaylandOptimizations)
 
 ## hardware / system:
 
@@ -102,7 +108,9 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 
 cleanup nix doesn't handle on its own.
 - [ ] sweep stray dotdirs and ~/.cache bloat that builds up over time
-- [ ] decide if a short cleanup guide is worth writing, deeper gc than nix gc (journal, ~/.cache, old downloads)
+- [x] cleanup guide written, "leftovers nix doesn't clean" in docs/maintenance.md. commands that only look, plus a list of known leftovers
+- [ ] root channel: channels off in modules/nix.nix. after nrs the old links still hold 199 MB, the rm commands are in the known leftovers of docs/maintenance.md
+- [x] stylix targets for blender, forge and gdu off in home/theme.nix, none of them installed
 
 ## audio:
 
@@ -115,18 +123,34 @@ cleanup nix doesn't handle on its own.
 
 ## secrets:
 
-- [ ] add the surface host key as a recipient in .sops.yaml once that machine exists, then run sops updatekeys on secrets/*
+- [ ] when the first secret lands: create .sops.yaml with the personal key and both host keys (desktop, surface), steps in docs/secrets.md
 
 ## builds:
 
-close to an hour on the surface, most of it compiled locally instead of fetched.
-- [!] ollama-cuda unconditional in modules/optional/work.nix, the surface has no nvidia and still compiles cuda. gate it on settings.nvidia
-- [ ] cuda is unfree, never on cache.nixos.org, the desktop compiles ollama-cuda every bump. find a cuda cache
-- [ ] linux-surface kernel patched by nixos-hardware, never cached, full kernel compile every bump
-- [ ] zotero builds locally, its bundled firefox esr is skipped by hydra
-- [ ] find a cache before accepting a local build. a friend found caches for things that supposedly had none, ask which and how
-- [ ] own cache: desktop or a github actions job builds every host, pushes to cachix or attic, the surface pulls from it. the friend runs one, ask for the workflow. public repo, so no self-hosted runner, and unfree builds stay out of a public cache
-- [ ] `nix build --dry-run` per host before an update, lists what compiles
+measured on the surface from the nix build logs.
+2026-11-18 update: kernel ~258 min and ollama-cuda ~188 min at the same time, 4h+ in total.
+kernel alone ~121 min, rebuilt on purpose on 2026-11-26, plugged in on the balanced profile. sharing the cpu with cuda roughly doubled it.
+tidal-hifi ~10 min, zotero ~5 min, everything else seconds.
+- [!] linux-surface kernel, patched by nixos-hardware, no cache has it, ~2h per compile.
+  only recompiles when nixos-hardware moves to a new version or patch set, or a nixpkgs update changes the compiler toolchain.
+  the 2026-11-26 update left it alone, the logs show kernel builds on 2026-09-23 and 2026-11-18.
+  plan: a weekly github actions job runs the flake update, builds only the kernel (`nixosConfigurations.surface.config.boot.kernelPackages.kernel`), pushes it to a public cachix cache and opens a pr with the new lock.
+  merge, pull, nrs downloads the kernel instead of compiling it.
+  setup: cachix account, a public cache (the kernel is gpl, nothing unfree goes in), its auth token as the repo secret `CACHIX_AUTH_TOKEN`, then the cache as a substituter on the surface.
+  limits: the free runner has 4 cores, 16 GB ram, 14 GB disk (clear space first) and 6h per job. cachix free tier holds 5 GB and drops the least used paths first.
+  pin the actions to commit hashes, the job holds the token that decides what the surface installs as root.
+- [ ] trim the kernel config, only if the cache plan falls through. a dropped driver can cost touch, pen, wifi or booting at all, and every bump needs rechecking
+- [ ] tidal-hifi builds locally, ~10 min. its electron build has an unfree license, cache.nixos.org skips it.
+  high-tide is the alternative: native gtk and cached. but an unofficial api, nixpkgs behind upstream at 1.5.0, the login needs a keyring (none set up, tty autologin wouldn't unlock one).
+  revisit together with the keyring for the password manager
+- [ ] zotero builds locally, ~5 min. its bundled firefox esr is marked insecure, cache.nixos.org skips it. kept
+- [ ] `nix build --dry-run` per host before applying an update, shows what would compile
+- [x] ollama-cuda compiled on every host, even the surface where cuda has no gpu to run on. now behind the `llm` toggle, off on both. nvidia hosts get the gpu server, the rest only the client, pointed at another machine with `OLLAMA_HOST`
+- [x] cuda cache found: cache.nixos-cuda.org and cache.flox.dev both had the exact ollama-cuda build. cache.nixos-cuda.org is wired into llm.nix for nvidia hosts, the first enable needs it passed by hand, command in the comment there
+- [x] obs moved out of work into its own `recording` toggle, off on both
+- [x] nix-community cache stays, it serves claude-code, steam, unrar and the cuda libs. it never had the surface kernel, the old comment saying so is fixed
+- [x] dropped the old `pnpm-10.29.2` insecure exception, nixpkgs is on 10.34.7, nothing needs it
+- [x] nixos-hardware follows nixpkgs now, one nixpkgs in the lock instead of two, neither kernel changed
 
 ## repo:
 
@@ -157,7 +181,7 @@ not committed. pull one up into a section above when it's worth doing.
 - [ ] cliphist size limit or clear on boot
 - [ ] clipboard-only screenshot grab, separate from satty
 - [ ] scratch note / quick-capture keybind
-- [ ] screen recording (wf-recorder or obs)
+- [ ] lighter screen recording (wf-recorder), obs sits behind the `recording` toggle now
 
 ### shell + tools
 - [ ] eza (ls), tealdeer (tldr), dust + duf, sd, yq, glow
@@ -171,7 +195,7 @@ not committed. pull one up into a section above when it's worth doing.
 - [ ] git commit signing + a global gitignore
 
 ### system
-- [ ] fstrim for ssd health
+- [x] fstrim for ssd health, on by default in nixos, see docs/hardware.md
 - [ ] swap: zram or a real partition, none now
 - [ ] earlyoom or systemd-oomd so memory load can't hard-lock the box
 - [ ] firewall, confirm what's open
@@ -186,6 +210,12 @@ not committed. pull one up into a section above when it's worth doing.
 - [ ] ntp/clock format
 - [ ] disable the pc speaker beep
 - [ ] hdr, parked, not really there on sway yet
+- [ ] update flow, compare the options before picking one. seen on 2026-11-26:
+  ci: DeterminateSystems/update-flake-lock opens a weekly pr with the new lock. fits next to the planned kernel cachix job, then merge, pull, nrs.
+  local: `nh os switch --update` shows the package diff, `nh clean` handles gc. nh is already listed under shell + tools.
+  unattended: system.autoUpgrade on the flake, a timer that can commit the lock and reboot. risky unwatched, would start a 2h kernel compile on the surface.
+  gui: nixbit (kde tray app, pulls the repo, shows new commits, runs the rebuild), nixos-updater (codeberg, tray, assumes /etc/nixos), nixdatifier (generation timeline and diffs), update checker (hourly notify only, /etc/nixos). none fit sway well yet.
+  small one: a waybar pill that lights up while the weekly update pr is open.
 
 ## done:
 
@@ -222,3 +252,4 @@ not committed. pull one up into a section above when it's worth doing.
 - [x] gaming stack: steam + GE-Proton, gamescope, gamemode, vesktop, mangohud, vm.max_map_count bump
 - [x] nvidia stable + open kernel modules, validated under load (thermals, suspend/resume, explicit-sync)
 - [x] hardware cursors retested under fullscreen xwayland, WLR_NO_HARDWARE_CURSORS stays removed
+- [x] file sync: syncthing user service (home/syncthing.nix), devices and folders set in its gui

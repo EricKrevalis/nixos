@@ -1,6 +1,6 @@
 # nixos
 
-my nixos setup for `desktop` (and later `laptop`).
+my nixos setup for `desktop` and the `surface` laptop.
 flake based, home manager runs as a nixos module.
 one settings block per host, the rest is shared modules.
 
@@ -34,14 +34,14 @@ desktop = mkHost (common // {
 
 each optional module gates itself on its boolean, a misspelled name fails at eval instead of being silently ignored.
 everything else is always on: this system is built to work as one piece, so it ships as one piece.
-only the parts that genuinely split off cleanly are toggles, hardware (`nvidia`) and machine roles (`gaming`, `work`, `arkenfox`).
+only the parts that really split off cleanly are toggles: hardware (`nvidia`, `laptop`) and machine roles (`gaming`, `work`, `arkenfox`, `llm`, `recording`).
 
 ## layout
 
 ```
 flake.nix / flake.lock   inputs, the common settings block, one mkHost per machine
 modules/                 system side, one file per domain, default.nix imports them all
-  optional/              the toggled modules: gaming, nvidia, work
+  optional/              the toggled modules: gaming, nvidia, work, laptop, llm, recording
 home/                    home manager side, one file per program, default.nix imports them all
   optional/              the toggled modules: gaming, arkenfox
 configs/                 raw config files wired in from modules/ and home/ (nvim, waybar, firefox)

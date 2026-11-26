@@ -1,6 +1,6 @@
--- entry point, neovim sources this on startup
+-- entry point, neovim sources this on startup.
 
--- leader before lazy so plugin keymaps bind under it
+-- leader before lazy so plugin keymaps bind under it.
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 

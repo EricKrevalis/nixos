@@ -1,6 +1,6 @@
 -- popup that lists the keys that can follow a prefix, read from the desc on each keymap.
 
--- float the custom split keymaps to the top of the crowded <C-w> menu, ordered v, b, s, n,
+-- float the custom split keymaps to the top of the crowded <C-w> menu, ordered v, b, s, n.
 -- plain keys before their ctrl-held forms.
 -- matched by desc so the built-in window commands keep their default order below.
 local split_order = { v = 1, b = 2, s = 3, n = 4 }
@@ -9,7 +9,7 @@ local function split_first(item)
   if not (d:find("^smart %(") or d:find("^vertical %(") or d:find("^horizontal %(")) then
     return "1"
   end
-  -- raw_key is the untransformed key (like <C-V>), item.key is replaced with a display glyph
+  -- raw_key is the untransformed key (like <C-V>), item.key is replaced with a display glyph.
   local raw = (item.raw_key or ""):lower()
   local mod = raw:match("^<c%-(.-)>$") -- ctrl form, captures the base letter
   local rank = split_order[mod or raw]

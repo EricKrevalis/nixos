@@ -3,13 +3,13 @@
 
 local grp = vim.api.nvim_create_augroup("open_external", { clear = true })
 
--- extensions xdg-open should claim
+-- extensions xdg-open should claim.
 local xdg_ext = {
   "pdf", "png", "jpg", "jpeg", "gif", "webp", "bmp", "svg",
   "mp4", "mkv", "webm", "mp3", "flac", "wav",
 }
 
--- launch the gui app detached, then drop the buffer nvim opened for the file
+-- launch the gui app detached, then drop the buffer nvim opened for the file.
 local function handoff(argv)
   local file = vim.fn.expand("<afile>:p")
   local buf = vim.fn.bufnr(file)
@@ -28,7 +28,7 @@ vim.api.nvim_create_autocmd("BufReadCmd", {
   callback = function() handoff({ "jlab" }) end,
 })
 
--- match both cases, some files come capitalised
+-- match both cases, some files come capitalised.
 local pats = {}
 for _, e in ipairs(xdg_ext) do
   pats[#pats + 1] = "*." .. e

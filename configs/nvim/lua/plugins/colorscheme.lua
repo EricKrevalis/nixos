@@ -1,5 +1,5 @@
--- palette file written by home/nvim.nix from the stylix scheme
--- same setup() call stylix's own neovim target makes
+-- palette file written by home/nvim.nix from the stylix scheme.
+-- same setup() call stylix's own neovim target makes.
 return {
   "RRethy/base16-nvim",
   priority = 1000,

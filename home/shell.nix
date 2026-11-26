@@ -16,13 +16,13 @@
         # zsh auto-selects vi keymaps when EDITOR/VISUAL contains "vi", and "nvim" matches. force emacs.
         bindkey -e
 
-        # copies flake.nix and .envrc from the devshell template into the current dir
-        # turns direnv on for it
+        # copies flake.nix and .envrc from the devshell template into the current dir.
+        # turns direnv on for it.
         initDev() {
           nix flake init -t ~/.config/nixos#devshell && direnv allow
         }
       ''
-      # --cmd cd makes cd a frecency-aware superset of the builtin, real paths still work
+      # --cmd cd makes cd a frecency-aware superset of the builtin, real paths still work.
       (lib.mkAfter ''
         eval "$(zoxide init zsh --cmd cd)"
       '')
@@ -40,13 +40,13 @@
       {
         add_newline = false;    # no blank line between prompts, keeps it compact
         command_timeout = 1000; # ms before a slow module is skipped, avoids prompt stalls
-        # » arrow, the names resolve through stylix's injected base16 palette
+        # » arrow, the names resolve through stylix's injected base16 palette.
         character = {
           success_symbol = "[»](green)";
           error_symbol = "[»](red)";
         };
-        # symbols inherit their module's style, and bold smears them
-        # drop bold from every module shown, colors are the starship defaults minus the weight
+        # symbols inherit their module's style, and bold smears them.
+        # drop bold from every module shown, colors are the starship defaults minus the weight.
         directory.style = "cyan";
         git_branch.style = "purple";
         git_commit.style = "green";
@@ -65,7 +65,7 @@
         container.style = "red dimmed";
         direnv.style = "orange";
         docker_context.style = "blue";
-        # language and tool modules
+        # language and tool modules.
         c.style = "149";
         cpp.style = "149";
         golang.style = "cyan";
@@ -82,7 +82,7 @@
     enableZshIntegration = false; # init by hand in initContent, must run after starship
   };
 
-  # fuzzy finder. fd backs the widgets, so Ctrl+T and Alt+C honor .gitignore and skip hidden files
+  # fuzzy finder. fd backs the widgets, so Ctrl+T and Alt+C honor .gitignore and skip hidden files.
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
@@ -93,16 +93,16 @@
   };
 
   # a repo's .envrc loads its devShell on cd, unloads on leave.
-  # nix-direnv caches the shell, instant re-entry, safe from gc
+  # nix-direnv caches the shell, instant re-entry, safe from gc.
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
   };
 
-  # claude-code fullscreen (alternate-screen) renderer, the declarative equivalent of /tui fullscreen
+  # claude-code fullscreen (alternate-screen) renderer, the declarative equivalent of /tui fullscreen.
   home.sessionVariables.CLAUDE_CODE_NO_FLICKER = "1";
 
-  # NixOS defaults EDITOR to nano, this overrides it everywhere: git, crontab, yazi's file opener
+  # NixOS defaults EDITOR to nano, this overrides it everywhere: git, crontab, yazi's file opener.
   home.sessionVariables.EDITOR = "nvim";
   home.sessionVariables.VISUAL = "nvim";
 }

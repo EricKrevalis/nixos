@@ -11,10 +11,10 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-  -- load every spec under lua/plugins/, one file per plugin
+  -- load every spec under lua/plugins/, one file per plugin.
   spec = {
     { import = "plugins" },
   },
-  -- luarocks off, on nix a rock would come from a package, not lazy building hererocks
+  -- luarocks off, on nix a rock would come from a package, not lazy building hererocks.
   rocks = { enabled = false },
 })

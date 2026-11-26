@@ -13,13 +13,13 @@ after any `nrs` or `nrb`:
 - bluetooth connects to the speaker
 - screenshot: `Mod+Shift+s`, select a region, satty opens
 - cliphist: `Mod+c` shows history
-- goxlr-utility daemon running: `systemctl --user status goxlr-utility`
+- goxlr-utility daemon running (desktop): `systemctl --user status goxlr-utility`
 - gaming when relevant: steam opens, gamemode active under a game
 
 ## updating
 
-four inputs in the flake: nixpkgs, home-manager, sops-nix, stylix.
-the last three follow nixpkgs, so updating nixpkgs pulls everything forward together.
+five inputs in the flake: nixpkgs, home-manager, sops-nix, stylix, nixos-hardware.
+the other four follow nixpkgs, everything builds against the same one.
 
 update all inputs:
 
@@ -39,13 +39,16 @@ watch after an update:
 
 - nvidia driver: `nvidiaPackages.latest` follows the latest branch on its own.
   stable is commented as a fallback right below the latest line in `modules/optional/nvidia.nix`.
-  check that file if sway breaks or the gpu probe regresses.
-- kernel: on LTS. a kernel bump can clash with the nvidia open modules.
+  check that file if sway breaks or the driver stops loading.
+- desktop kernel: on LTS. a kernel bump can clash with the nvidia open modules.
   if sway fails to start, check `journalctl -b` before blaming the driver.
+- surface kernel: linux-surface from nixos-hardware, no cache has it.
+  when an update changes it, nrs compiles for about 2h, plugged in is best.
+  `nixos-rebuild dry-build --flake ~/.config/nixos` lists what would compile before committing to it.
 - home-manager: follows nixpkgs, always matches. a major release can rename options.
   scan `nrs` output for deprecation warnings.
-- stylix: palette is provisional, an update could shift theming on opted-in apps.
-  `docs/colors.md` tracks what's provisional.
+- stylix: themes from the `gruvbox-material-dark-medium` bundle, an update can change how a themed app looks.
+  `docs/colors.md` has what's live, what stays off stylix, and the old forest palette.
 
 sops-nix updates freely, no secrets defined.
 
@@ -60,8 +63,9 @@ these are not pulled by `nix flake update`.
 - ublock filter lists: manual refresh from the ublock dashboard, not declarative.
 - firmware: `services.fwupd.enable` is false in `modules/storage.nix`.
   flip on, `nrs`, `fwupdmgr refresh && fwupdmgr update`, then flip off. the flash persists on the device.
-- arkenfox `user.js`: review a new upstream baseline by hand into the repo file.
-  never run `configs/firefox/updater.sh` in the repo, it appends the full upstream baseline to the deployed `user.js`.
+- arkenfox `user.js`: `cd configs/firefox && ./updater.sh -n -d`, then review `git diff user.js` before `nrs`.
+  always with `-n`. without it the updater merges the overrides into `user.js`, nix then appends them a second time.
+  details in `docs/firefox.md`.
 
 ## don't
 
@@ -72,7 +76,7 @@ these are not pulled by `nix flake update`.
 ## clearing old generations and garbage
 
 nix gc runs weekly, 30-day retention, set in `modules/nix.nix`.
-to force it now or go deeper.
+to run it now or go further:
 
 delete all old system generations and collect garbage:
 
@@ -86,13 +90,17 @@ delete generations older than N days instead of all:
 sudo nix-collect-garbage --delete-older-than 30d
 ```
 
-home-manager keeps its own generation list:
+it keeps the generation that was active N days ago, so the state from back then stays reachable.
+to drop one specific generation, delete it by number, then collect.
+never the one the machine booted from until a newer one has booted fine, it's the proven fallback. `/run/booted-system` keeps its paths alive until the next reboot anyway.
 
 ```
-home-manager generations           # list them
-home-manager remove-generations <id> <id> ...
-nix-collect-garbage                # collect after removing
+sudo nix-env -p /nix/var/nix/profiles/system --delete-generations <n>
+sudo nix-collect-garbage
 ```
+
+home-manager runs as a nixos module, its generations ride along with the system ones. the sweep above covers them.
+there's no `home-manager` command installed, nothing separate to clean.
 
 store size before and after:
 
@@ -104,11 +112,61 @@ du -sh /nix/store
 `nix-collect-garbage -d` removes generations first, then collects.
 do the generation sweep first to actually free space.
 
-## improving the build
+## leftovers nix doesn't clean
 
-`docs/todo.md` is the source of truth.
-active sections: dev, nvim, gaming, nvidia, polish.
-pick a task, research it, then implement through nix so the repo stays the live config.
+nix gc only cleans `/nix/store`.
+anything a program writes while running stays behind when it leaves the config or its toggle goes off.
+none of it gets deleted on its own. toggled off doesn't mean unwanted, steam off still keeps the games for later.
+the commands below only look, none of them delete anything.
+
+| where | what piles up |
+|-------|---------------|
+| `/var/lib/<service>`, `/var/lib/private/<service>` | service data. services running as a throwaway user (ollama) keep theirs under `private/` |
+| `~/.config`, `~/.local/share`, `~/.local/state`, `~/.cache` | settings, data and caches of apps no longer in the config |
+| gc roots | links that keep old store paths alive, gc skips them: channels, `.direnv` dirs in projects, stray `result` links |
+| home-manager backups | `*.backup` files, left when home-manager replaced a file that was already there. some games name their saves `.backup` too, check the path first |
+| steam | proton prefixes (a windows folder per game, saves can live there) and shader caches of uninstalled games, in `~/.local/share/Steam/steamapps` and any extra library folder |
+| podman | images, containers, volumes |
+| `/boot` | one boot entry per system generation, the generation sweep above clears them |
+| journal | systemd logs |
+
+```
+sudo du -sh /var/lib/* /var/lib/private/* 2>/dev/null | sort -rh | head
+du -sh ~/.config/* ~/.local/share/* ~/.local/state/* ~/.cache/* 2>/dev/null | sort -rh | head -25
+nix-store --gc --print-roots | grep -v -e '^/proc' -e '/run/'
+find ~/.config ~/.local -name '*.backup'
+du -sh ~/.local/share/Steam/steamapps/{compatdata,shadercache}/* 2>/dev/null | sort -rh | head
+podman system df
+df -h /boot
+journalctl --disk-usage
+```
+
+a `compatdata/<id>` with no matching `steamapps/appmanifest_<id>.acf` is from an uninstalled game.
+it can hold the only copy of the saves if the game has no steam cloud, check before deleting.
+
+### known leftovers
+
+last checked on the surface, 2026-11-26.
+keep: wanted again once its toggle comes back.
+stale: nothing in the config uses it anymore.
+clutter: home-manager puts it back on every switch, harmless.
+anything here gets deleted by hand only, if at all.
+
+| path | from | status |
+|------|------|--------|
+| `/var/lib/private/ollama` | downloaded ollama models, `llm` off since 2026-11-26 | keep |
+| `/nix/var/nix/profiles/per-user/root/channels`, `channels-1-link` next to it, `~/.nix-defexpr` | the channel the installer set up, nixpkgs from 2026-07-05, holds 199 MB in the store | stale. channels off in `modules/nix.nix` since 2026-11-26, the option never deletes the links. after that nrs: `sudo rm /nix/var/nix/profiles/per-user/root/channels /nix/var/nix/profiles/per-user/root/channels-1-link` and `rm -r ~/.nix-defexpr`, the next gc frees the space |
+| `~/.config/google-chrome`, `~/.cache/google-chrome` | chrome, never in the config | stale, 61 MB |
+| `~/.config/mozilla/firefox/arkenfox-tinkered/search.json.mozlz4.backup` | home-manager's copy of the old firefox search settings | stale |
+| `~/.mozilla` | old firefox dir, the profile moved to `~/.config/mozilla` | stale, 12 KB |
+| `~/.config/blender`, `~/.config/forge`, `~/.config/gdu` | stylix themes for apps that aren't installed | targets off in `home/theme.nix` since 2026-11-26, home-manager drops the files on the next switch, empty dirs may stay |
+
+big but in use, not leftovers: steam 45 GB, teams-for-linux 655 MB (electron keeps its cache in the config dir), firefox-previews 125 MB (the firefox profile the nvim and jupyter previews open in).
+
+## working on the config
+
+`docs/todo.md` is the source of truth, pick a task from there.
+research it, implement it through nix. the repo stays the live config.
 
 for a change:
 

@@ -34,7 +34,7 @@ fn main() -> Fallible<()> {
             continue;
         };
 
-        // skip tabbed/stacked, floating and fullscreen, act only on leaf windows
+        // skip tabbed/stacked, floating and fullscreen, act only on leaf windows.
         if matches!(parent, NodeLayout::Tabbed | NodeLayout::Stacked)
             || node.node_type == NodeType::FloatingCon
             || node.fullscreen_mode.unwrap_or(0) != 0
@@ -43,7 +43,7 @@ fn main() -> Fallible<()> {
             continue;
         }
 
-        // split along the long axis so the next window squares the pair up
+        // split along the long axis so the next window squares the pair up.
         let cmd = if node.rect.height > node.rect.width {
             "split vertical"
         } else {
@@ -54,7 +54,7 @@ fn main() -> Fallible<()> {
     Ok(())
 }
 
-// depth-first hunt for the focused leaf, passing each parent's layout to the caller
+// depth-first hunt for the focused leaf, passing each parent's layout to the caller.
 fn focused(node: &Node, parent_layout: NodeLayout) -> Option<(&Node, NodeLayout)> {
     if node.focused {
         return Some((node, parent_layout));

@@ -7,10 +7,10 @@
 
   # services.printing.enable = true; # no printer on this machine, uncomment to add one
 
-  # daemon for the goxlr, mic gain/type/routing, the device holds no usable config on its own
+  # daemon for the goxlr, mic gain/type/routing, the device holds no usable config on its own.
   services.goxlr-utility.enable = true;
 
-  # internal drives, always present on this machine
+  # internal drives, always present on this machine.
   fileSystems."/run/media/eric/work" = {
     device = "/dev/disk/by-label/work";
     fsType = "ext4";

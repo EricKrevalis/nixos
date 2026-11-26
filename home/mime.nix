@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  # call foot directly, the packaged nvim.desktop wants a default terminal
+  # call foot directly, the packaged nvim.desktop wants a default terminal.
   xdg.desktopEntries.nvim = {
     name = "Neovim";
     genericName = "Text Editor";
@@ -33,9 +33,9 @@
     mimeType = [ "application/x-cd-image" "application/x-iso9660-image" ];
   };
 
-  # ~/.config copy is a read-only store symlink thunar can't write to, defaults fall back to ~/.local/share
+  # ~/.config copy is a read-only store symlink thunar can't write to, defaults fall back to ~/.local/share.
   xdg.configFile."mimeapps.list".enable = false;
-  # a host can override the web handler to its own browser
+  # a host can override the web handler to its own browser.
   xdg.mimeApps = {
     enable = true;
     defaultApplications =
@@ -45,9 +45,9 @@
         forEach "swayimg.desktop" [
           "image/png" "image/jpeg" "image/gif" "image/webp"
           "image/bmp" "image/tiff" "image/avif" "image/heif"
-          # swayimg renders these too, else a zathura plugin claims them
+          # swayimg renders these too, else a zathura plugin claims them.
           "image/svg+xml" "image/apng" "image/x-tga" "image/jxl"
-          # swayimg previews font glyph sheets
+          # swayimg previews font glyph sheets.
           "font/ttf" "font/otf" "application/x-font-ttf"
         ]
         // forEach "org.pwmt.zathura.desktop" [
@@ -62,15 +62,15 @@
           "application/xspf+xml"
         ]
         // forEach "nvim.desktop" [
-          # 0-byte files report x-zerosize
+          # 0-byte files report x-zerosize.
           "application/x-zerosize"
           "text/plain" "text/markdown" "application/json"
           "application/x-shellscript" "text/x-python" "text/x-csrc"
-          # textual files with their own mime, they don't inherit text/plain so pin each
+          # textual files with their own mime, they don't inherit text/plain so pin each.
           "application/xml" "text/xml" "application/yaml" "text/x-yaml"
           "application/toml" "text/csv" "text/x-log" "text/rust" "text/x-rust"
           "application/x-desktop" "application/javascript" "application/sql"
-          # subtitles and diffs are text, edit them in nvim
+          # subtitles and diffs are text, edit them in nvim.
           "application/x-subrip" "text/vtt" "application/x-ass"
           "text/x-patch" "text/x-diff"
         ]
@@ -78,18 +78,18 @@
           "text/html" "x-scheme-handler/http" "x-scheme-handler/https"
         ]
         // forEach "xarchiver.desktop" [
-          # without these, zathura's comicbook plugin grabs zip/tar/7z/rar and can't extract
+          # without these, zathura's comicbook plugin grabs zip/tar/7z/rar and can't extract.
           "application/zip" "application/x-tar" "application/x-compressed-tar"
           "application/gzip" "application/x-bzip2" "application/x-xz"
           "application/zstd" "application/x-7z-compressed"
           "application/x-rar" "application/vnd.rar"
         ]
         // {
-          # folders to thunar, else zathura's comicbook plugin claims inode/directory
+          # folders to thunar, else zathura's comicbook plugin claims inode/directory.
           "inode/directory" = "thunar.desktop";
-          # terminal for gui-launched Terminal=true apps (nvim), unset by default
+          # terminal for gui-launched Terminal=true apps (nvim), unset by default.
           "x-scheme-handler/terminal" = "foot.desktop";
-          # double-click an iso to loop-mount it, see the iso-mount handler above
+          # double-click an iso to loop-mount it, see the iso-mount handler above.
           "application/x-cd-image" = "iso-mount.desktop";
           "application/x-iso9660-image" = "iso-mount.desktop";
         };

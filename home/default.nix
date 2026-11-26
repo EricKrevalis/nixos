@@ -24,13 +24,14 @@
     ./userdirs.nix # xdg dirs, usb automount
     ./tidal.nix # music streaming
     ./nvim.nix # editor tooling, treesitter, lsp, formatters
+    ./zed.nix # gui editor, vim mode, lsp servers from nvim.nix
     ./jupyter.nix # notebooks
     ./yazi.nix # terminal file navigator, quitting y cds the shell there
     ./btop.nix # resource monitor config, package stays system-side
     ./bat.nix # cat with syntax highlighting
     ./optional/gaming.nix # mangohud, steam window rule
     ./optional/arkenfox.nix # hardened firefox profile
-    ./optional/laptop.nix # brightness keybinds
+    ./optional/laptop.nix # brightness keys, performance profile menu
   ];
 
   home.username = settings.username;

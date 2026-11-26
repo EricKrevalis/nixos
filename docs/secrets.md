@@ -1,25 +1,25 @@
 # secrets
 
-sops-nix is wired (age key config, `.sops.yaml`, the `secrets/` dir), but no secrets are defined right now.
+sops-nix is wired in (the module, plus the host key path in `modules/nix.nix`), nothing else exists yet: no `.sops.yaml`, no `secrets/` dir, no secrets.
 the monitor layout, serials and audio tweaks sit in the repo as plaintext by choice, none of it is credential-like.
-this file is the model for when a real secret shows up: how it gets encrypted, decrypted and consumed.
+this file is the plan for when a real secret shows up: how it gets encrypted, decrypted and used.
 
 ## how decryption works
 
-`.sops.yaml` lists the recipients allowed to decrypt anything under `secrets/`. there are two:
+`.sops.yaml` will list who can decrypt anything under `secrets/`, two recipients:
 
 - my personal age key, private half in `~/.config/sops/age/keys.txt`, backed up off the machine.
   it edits and recovers secrets from anywhere and survives a machine dying.
 - the host's age key, derived from its ssh host key (`/etc/ssh/ssh_host_ed25519_key`).
-  it decrypts automatically at activation, no human in the loop.
+  it decrypts on its own at activation, nobody has to type anything.
 
 every secret gets encrypted to both, so the host opens them at boot and i can open them by hand later.
-the public halves are safe to commit, only the private halves matter and they stay off the repo.
+the public halves are safe to commit. only the private halves matter, they never go in the repo.
 
 ## the pattern
 
-sops decrypts at activation, not at nix eval, so a secret cannot be baked into a nix generated file.
-instead each secret is a plain config fragment, decrypted to a path, and the program reads that path itself at runtime.
+sops decrypts at activation, not while nix evaluates. a secret can't end up inside a file nix generates.
+each secret is a plain config fragment instead, decrypted to a path the program reads itself at runtime.
 the fragment sits under a single `conf` key, pulled out with `key = "conf"`.
 
 what a secret would look like, using a private git identity as the example:
@@ -36,8 +36,8 @@ the wiring goes in the host: a `sops.secrets` block in `hosts/<host>/configurati
 nix-shell -p sops --run 'sops secrets/<file>.yaml'
 ```
 
-sops opens the plaintext in your editor, re-encrypts on save.
-needs your personal key at `~/.config/sops/age/keys.txt`.
+sops opens the decrypted file in `$EDITOR`, re-encrypts on save.
+needs the personal key at `~/.config/sops/age/keys.txt`.
 the next rebuild picks up the change.
 
 ## adding a new machine
@@ -63,7 +63,7 @@ nix-shell -p age --run 'age-keygen -o ~/.config/sops/age/keys.txt'
 ```
 
 back up `keys.txt` to the work drive and a password manager.
-it is the only thing that can recover every secret if a machine is lost, the repo never holds it.
+it's the only way to recover every secret if a machine is lost, the repo never holds it.
 
 ## ssh user keys
 
@@ -77,7 +77,7 @@ sshIdentities = {
 };
 ```
 
-private identities never go in `common` (it is public).
+private identities never go in `common`, the repo is public.
 one would live in a secret like `ssh-work` above, pulled into `~/.ssh/config` via `programs.ssh.includes`.
 
 keys themselves are never in the repo, regenerate per machine:

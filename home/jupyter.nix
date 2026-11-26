@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-  # jupyterlab, its default kernel, and the analysis libs. replaces a per-notebook venv
+  # jupyterlab, its default kernel, and the analysis libs. replaces a per-notebook venv.
   jupyterEnv =
     let
       py = pkgs.python3.withPackages (ps: with ps; [
@@ -33,12 +33,12 @@ let
 
   # run lab headless and open it in a throwaway firefox window, off the main profile.
   # closing that window shuts the server down, so a forgotten server can't linger.
-  # optional arg: a notebook to open straight away. leaves the terminal free
+  # optional arg: a notebook to open straight away. leaves the terminal free.
   jlab = pkgs.writeShellScriptBin "jlab" ''
     set -uo pipefail
 
     # re-exec detached in a new session so the terminal is freed and Ctrl-C or closing it can't reach the server.
-    # the copy below does the real work
+    # the copy below does the real work.
     if [ "''${JLAB_BG:-}" != 1 ]; then
       JLAB_BG=1 setsid "$0" "$@" >/dev/null 2>&1 </dev/null &
       exit 0
@@ -70,7 +70,7 @@ let
 
     port=$(echo "$url" | sed -n 's#.*localhost:\([0-9]*\)/.*#\1#p')
     token=''${url##*token=}
-    # dedicated instance so closing the window exits firefox, the script waits on it
+    # dedicated instance so closing the window exits firefox, the script waits on it.
     firefox --no-remote --profile "$profile" --private-window \
       "http://localhost:$port$target?token=$token" >/dev/null 2>&1 || true
 
@@ -81,7 +81,7 @@ let
 in
 
 {
-  # packaged jupyterlab.desktop runs jupyter-lab in a terminal, this runs jlab instead
+  # packaged jupyterlab.desktop runs jupyter-lab in a terminal, this runs jlab instead.
   xdg.desktopEntries.jupyterlab = {
     name = "JupyterLab";
     genericName = "Run JupyterLab";
@@ -92,7 +92,7 @@ in
     categories = [ "Development" "Education" ];
   };
 
-  # default kernel, discovered through this spec
+  # default kernel, discovered through this spec.
   xdg.dataFile."jupyter/kernels/python3/kernel.json".text = builtins.toJSON {
     argv = [ "${jupyterEnv}/bin/python3" "-m" "ipykernel_launcher" "-f" "{connection_file}" ];
     display_name = "python3 (default)";

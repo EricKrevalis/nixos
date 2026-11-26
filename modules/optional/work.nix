@@ -1,31 +1,24 @@
 { settings, lib, pkgs, ... }:
 
-# work tooling, enabled by the work toggle in flake.nix
+# work tooling, enabled by the work toggle in flake.nix.
 lib.mkIf settings.work {
   environment.systemPackages = [
     pkgs.eduvpn-client # browser login then a rotating-key wireguard tunnel, runs as eduvpn-gui
     pkgs.teams-for-linux # electron wrapper, no native linux client anymore
     pkgs.bun # js/ts runtime + package manager
     pkgs.zotero # reference manager
-    pkgs.obs-studio # screen recording/streaming
   ];
 
-  # teams-for-linux turns the gpu off on native wayland unless set explicitly, webgl goes with it and incoming screen shares stay blank
+  # teams-for-linux turns the gpu off on native wayland unless set explicitly, webgl goes with it and incoming screen shares stay blank.
   environment.etc."teams-for-linux/config.json".text = builtins.toJSON {
     performance.disableGpu = false;
   };
 
-  # tailscale for direct access to jupyter clusters, instead of going through jupyterlab in the browser
+  # tailscale for direct access to jupyter clusters, instead of going through jupyterlab in the browser.
   services.tailscale.enable = true;
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
-  # local llm inference on the 3060 ti
-  services.ollama = {
-    enable = true;
-    package = pkgs.ollama-cuda;
-  };
-
-  # strict reverse path filtering drops eduvpn's wireguard return traffic, loosen it
+  # strict reverse path filtering drops eduvpn's wireguard return traffic, loosen it.
   networking.firewall.checkReversePath = "loose";
 
   # eduvpn's tunnel ipv6 is an unreachable ula, rank it below ipv4 so it isn't tried first.

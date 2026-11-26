@@ -2,7 +2,7 @@
 
 {
   home.packages = [
-    # wrapped to fix chromium shared-memory crash on NixOS + NVIDIA
+    # wrapped to fix chromium shared-memory crash on NixOS + NVIDIA.
     (pkgs.symlinkJoin {
       name = "tidal-hifi";
       paths = [ pkgs.tidal-hifi ];

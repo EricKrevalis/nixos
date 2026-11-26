@@ -18,15 +18,15 @@ lib.mkIf settings.nvidia {
 
   # nixpkgs loads these only when services.xserver.enable is set, off on a wayland-only session.
   # without nvidia_drm there's no KMS, sway drops to the EFI framebuffer.
-  # nvidia_uvm softdep skips on the open modules, missing it gives xid 109 context-switch timeouts in games (nixpkgs#334180)
+  # nvidia_uvm softdep skips on the open modules, missing it gives xid 109 context-switch timeouts in games (nixpkgs#334180).
   boot.kernelModules = [ "nvidia_modeset" "nvidia_drm" "nvidia_uvm" ];
 
-  # late-loading nvidia_drm sometimes loses the race with simpledrm for the framebuffer
-  # (ENOMEM on insert, sway falls back to a fake 1024x768 output). load in initrd instead.
+  # late-loading nvidia_drm sometimes loses the framebuffer race to simpledrm.
+  # ENOMEM on insert, sway falls back to a fake 1024x768 output. load in initrd instead.
   boot.initrd.kernelModules = [ "nvidia" ];
   boot.kernelParams = [ "nvidia_drm.fbdev=1" ];
 
-  # early uvm load can still hit ENOMEM, retry until boot memory settles (nixpkgs#334180)
+  # early uvm load can still hit ENOMEM, retry until boot memory settles (nixpkgs#334180).
   systemd.services.nvidia-uvm-ensure = {
     after = [ "multi-user.target" ];
     wantedBy = [ "multi-user.target" ];
@@ -52,7 +52,7 @@ lib.mkIf settings.nvidia {
     powerManagement.enable = true; # PROVISIONAL: saves/restores vram so suspend resumes clean, test resume under real load
   };
 
-  # btop finds the gpu only via libnvidia-ml, kept off the linker path on nixos
+  # btop finds the gpu only via libnvidia-ml, kept off the linker path on nixos.
   nixpkgs.overlays = [
     (final: prev: {
       btop = prev.symlinkJoin {

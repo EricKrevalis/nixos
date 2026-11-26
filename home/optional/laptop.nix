@@ -1,19 +1,19 @@
 { config, settings, pkgs, lib, ... }:
 
 let
-  # matches the powermenu's colors/border
+  # matches the powermenu's colors/border.
   colors = config.lib.stylix.colors;
   border = "${colors.base0F}ff";
 in
-# laptop-specific keybinds and tooling, enabled by the laptop toggle in flake.nix
+# laptop-specific keybinds and tooling, enabled by the laptop toggle in flake.nix.
 lib.mkIf settings.laptop {
   wayland.windowManager.sway.config.keybindings = lib.mkOptionDefault {
     "XF86MonBrightnessUp"   = "exec brightnessctl set 5%+";
     "XF86MonBrightnessDown" = "exec brightnessctl set 5%-";
   };
 
-  # performance profile picker, opened from the waybar battery pill
-  # own compact fuzzel config, sized for a short profile list
+  # performance profile picker, opened from the waybar battery pill.
+  # own compact fuzzel config, sized for a short profile list.
   home.packages = [
     (
       let
@@ -24,7 +24,7 @@ lib.mkIf settings.laptop {
           lines=8
           minimal-lines=yes
           width=27
-          # stops focus_follows_mouse from killing the menu the moment the pointer leaves it
+          # stops focus_follows_mouse from killing the menu the moment the pointer leaves it.
           exit-on-keyboard-focus-loss=no
           horizontal-pad=74
           vertical-pad=32

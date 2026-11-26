@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  # createDirectories makes these at activation, ~/Pictures included for the wallpaper and screenshots
+  # createDirectories makes these at activation, ~/Pictures included for the wallpaper and screenshots.
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
@@ -15,7 +15,7 @@
     templates = "$HOME/Templates"; # thunar's create-document menu reads this
   };
 
-  # usb/drive automount, read by thunar-volman
+  # usb/drive automount, read by thunar-volman.
   xfconf.settings.thunar-volman = {
     "automount-drives/enabled" = true;
     "automount-media/enabled" = true;

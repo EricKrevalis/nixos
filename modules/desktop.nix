@@ -24,31 +24,31 @@
       # the ones kept are installed via their own modules so they carry config, wmenu is dropped for fuzzel.
       extraPackages = [ ];
     };
-    # sway's graphical-desktop base turns on speech-dispatcher, it drags in 700+ MiB of tts voices
+    # sway's graphical-desktop base turns on speech-dispatcher, it drags in 700+ MiB of tts voices.
     services.speechd.enable = false;
     services.getty.autologinUser = settings.username;
     environment.loginShellInit = ''
       if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ]; then
         ${config.host.sessionPreExec}
-        # electron/chromium apps render on wayland instead of xwayland
+        # electron/chromium apps render on wayland instead of xwayland.
         export NIXOS_OZONE_WL=1
         exec sway ${toString config.host.swayLaunchArgs}
       fi
     '';
 
-    # accelerated GL for wayland/sway, every gpu needs this
+    # accelerated GL for wayland/sway, every gpu needs this.
     hardware.graphics.enable = true;
 
-    # graphical polkit agent for gui apps needing elevation, cli falls back to pkttyagent
+    # graphical polkit agent for gui apps needing elevation, cli falls back to pkttyagent.
     security.soteria.enable = true;
 
-    # lets swaylock verify the password and unlock, without it the session is a one-way trap
+    # lets swaylock verify the password and unlock, without it the session is a one-way trap.
     security.pam.services.swaylock = { };
 
     # two local patches to xdg-desktop-portal-wlr, both fix discord screenshare freezing.
     # destroy-stale-frame: portal reused a frame without freeing the old one, sway ended the session. upstream PR #380.
     # more-buffers: a pipewire pool of 2 starved the portal and froze the stream, bumped to 6, clear at 1080p60.
-    # if a portal release fixes either the patch stops applying and the build fails, drop that file.
+    # once a portal release fixes either, its patch fails to apply. drop that file then.
     nixpkgs.overlays = [
       (final: prev: {
         xdg-desktop-portal-wlr = prev.xdg-desktop-portal-wlr.overrideAttrs (old: {
@@ -64,17 +64,17 @@
       enable = true;
       wlr.enable = true;
       extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-      # wlr handles screen capture, gtk covers everything else (file picker, inhibit, settings)
+      # wlr handles screen capture, gtk covers everything else (file picker, inhibit, settings).
       config.sway = {
         default = [ "gtk" ];
         "org.freedesktop.impl.portal.ScreenCast"  = [ "wlr" ];
         "org.freedesktop.impl.portal.Screenshot"  = [ "wlr" ];
       };
-      # slurp draws a crosshair, click a monitor to pick it
+      # slurp draws a crosshair, click a monitor to pick it.
       wlr.settings.screencast = {
         chooser_type = "simple";
         chooser_cmd = "${pkgs.slurp}/bin/slurp -f 'Monitor: %o' -or";
-        # caps capture on the 240 Hz output, discord streams 60 at most
+        # caps capture on the 240 Hz output, discord streams 60 at most.
         max_fps = 60;
       };
     };

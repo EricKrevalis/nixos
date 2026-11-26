@@ -9,8 +9,8 @@ return {
   init = function()
     vim.g.mkdp_auto_start = 0 -- never open on its own
     vim.g.mkdp_auto_close = 1 -- closes the window on leaving the file
-    -- its own firefox, closing the preview never touches the main one
-    -- fixed window name, the cleanup below closes just this window
+    -- its own firefox, closing the preview never touches the main one.
+    -- fixed window name, the cleanup below closes just this window.
     vim.g.mkdp_browserfunc = "OpenMarkdownInFirefox"
     vim.cmd([[
       function! OpenMarkdownInFirefox(url) abort
@@ -22,7 +22,7 @@ return {
       endfunction
     ]])
 
-    -- auto_close only shuts the page, this makes sure the window closes too
+    -- auto_close only shuts the page, this makes sure the window closes too.
     local group = vim.api.nvim_create_augroup("markdown_preview_auto", { clear = true })
     local function close_window()
       vim.system({ "swaymsg", '[app_id="markdown-preview"] kill' })
