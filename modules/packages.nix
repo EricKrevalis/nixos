@@ -5,8 +5,6 @@
     neovim
     git
     fuzzel # launcher
-    bluetui # bluetooth tui
-    wiremix # audio tui
     trashy # recoverable delete
     wl-clipboard # wayland clipboard tools
     libnotify # notify-send for scripted notifications
@@ -14,9 +12,7 @@
     slurp # region selector, pairs with grim
     satty # screenshot annotation
     playerctl # media key control (MPRIS)
-    waybar        # status bar
-    swaybg        # wallpaper renderer for sway
-    (callPackage ../configs/autotile { }) # autotiler, sets split direction from the focused window's live geometry
+    swaybg # wallpaper, started by niri
     swayimg # image viewer
     xarchiver # archive manager, thunar right-click frontend
     p7zip # 7z and zip backend xarchiver calls (maintained 17.06 fork)
@@ -30,6 +26,7 @@
     fd # faster friendlier find, backs the fzf widgets and telescope find-files
     ripgrep # fast grep, backs telescope live-grep
     tree # directory listing as a tree
+    jq # json on the command line, reads niri msg -j and nix eval --json output
     # global toolchains for scratch files, projects pin their own via devShells.
     # python comes from the home-side jupyter env.
     rustc

@@ -5,7 +5,7 @@
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
-    desktop = null;     # no desktop icon renderer on sway
+    desktop = null;     # no desktop icon renderer
     publicShare = null; # nothing serves it without a share daemon
     download = "$HOME/Downloads";
     documents = "$HOME/Documents";
@@ -13,6 +13,7 @@
     pictures = "$HOME/Pictures";
     videos = "$HOME/Videos";
     templates = "$HOME/Templates"; # thunar's create-document menu reads this
+    extraConfig.SCREENSHOTS = "$HOME/Pictures/Screenshots"; # satty and niri save here, exists before the first save
   };
 
   # usb/drive automount, read by thunar-volman.

@@ -9,13 +9,13 @@
     ./ssh.nix # one identity block per git host
     ./syncthing.nix # file sync user service
     ./git.nix # git config, delta, lazygit
-    ./foot.nix # terminal
-    ./fuzzel.nix # launcher, power menu
-    ./sway.nix # compositor config, clipboard history
+    ./ghostty.nix # terminal
+    ./fuzzel.nix # launcher
+    ./wlogout.nix # power menu
+    ./niri.nix # compositor config, named workspaces, startup programs
+    ./ashell.nix # bar and notifications
     ./swaylock.nix # screen lock
-    ./waybar.nix # status bar
-    ./mako.nix # notifications
-    ./gammastep.nix # night light
+    ./sunsetr.nix # night light
     ./firefox.nix # default browser
     ./zathura.nix # pdf and epub reader
     ./mpv.nix # media player
@@ -29,7 +29,9 @@
     ./yazi.nix # terminal file navigator, quitting y cds the shell there
     ./btop.nix # resource monitor config, package stays system-side
     ./bat.nix # cat with syntax highlighting
-    ./optional/gaming.nix # mangohud, steam window rule
+    ./nix-index.nix # package hint for unknown commands, comma
+    ./tealdeer.nix # tldr pages
+    ./optional/gaming.nix # mangohud
     ./optional/arkenfox.nix # hardened firefox profile
     ./optional/laptop.nix # brightness keys, performance profile menu
   ];

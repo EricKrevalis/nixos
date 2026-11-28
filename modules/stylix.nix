@@ -23,7 +23,7 @@
         applications = 10; # gtk ui, file dialogs, firefox chrome
         desktop      = 10; # titlebars, status bars
         popups       = 10; # notifications, launcher
-        terminal     = 12; # foot, editors
+        terminal     = 12; # ghostty, editors
       };
     };
   };

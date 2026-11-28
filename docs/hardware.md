@@ -12,7 +12,8 @@ most of it is shared, a few bits are desktop or surface only.
 
 ## memory
 
-- **swap**: none on disk, on either host. no hibernate, disk swap would only wear the nvme for little gain (32 GiB desktop, 16 GB surface).
+- **swap**: 8 GiB swap file + zswap on both hosts (`modules/memory.nix`, since 2026-11-27). red hat's table: at least 4 GB for 8 to 64 GB of ram, so it fits the 32 GiB desktop and the 16 GB surface. zswap keeps most of it compressed in ram, ssd wear is a non issue on modern drives. no hibernate, that would need swap of at least the ram size (red hat: 1.5x) and a per host size.
+- **out of memory**: systemd-oomd on user slices closes an app that stalls on memory 80% of the time for 30 s. earlyoom considered and dropped, it closes on low free memory alone.
 
 ## storage
 
@@ -33,12 +34,12 @@ stable sits right below it as a commented fallback, roll back at the boot menu i
 ## surface
 
 - **kernel**: linux-surface, patched by the nixos-hardware `microsoft-surface-pro-intel` profile, longterm branch. no cache has it, it compiles locally, about 2h. details in the builds section of `docs/todo.md`.
-- **touch, pen, performance profiles**: on by default from that same profile, nothing set in the repo. the waybar battery pill opens a menu to switch profiles.
+- **touch, pen, performance profiles**: on by default from that same profile, nothing set in the repo. a launcher entry, "Performance profile", opens a menu to switch profiles.
 
 ## evaluated and skipped
 
 - **zen kernel**: not an upgrade in most cases now, the desktop stays on the default lts.
 - **mitigations=off**: real cpu gain, not worth the security tradeoff on a daily machine.
-- **systemd-oomd / earlyoom**: kill processes under memory pressure. not needed with this much ram and no swap, the kernel's own oom killer covers the rare runaway.
+- **earlyoom**: closes the biggest process once free memory runs low. skipped for systemd-oomd, see out of memory above.
 - **transparent hugepages tuning**: the default `madvise` is already right, nothing to do.
 - **fwupd**: flashes device firmware (bios, ssd, peripherals) from lvfs. off by default, switched on only for a firmware check, steps in `docs/maintenance.md`.

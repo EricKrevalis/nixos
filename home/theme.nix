@@ -6,7 +6,6 @@
     package = pkgs.bibata-cursors;
     name    = "Bibata-Modern-Classic";
     size    = 20;
-    sway.enable = true; # writes seat "*" { xcursor_theme = "..."; } into the sway config
   };
 
   # enabling gtk hands home-manager the settings.ini, so every pref has to be set here.

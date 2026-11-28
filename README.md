@@ -7,13 +7,13 @@ one settings block per host, the rest is shared modules.
 ## rebuilding
 
 ```bash
-nrs   # sudo nixos-rebuild switch --flake ~/.config/nixos
+nrs   # nh os switch ~/.config/nixos, nixos-rebuild switch with a progress tree and a package diff
 nrb   # same but boot, applies on next reboot
 ```
 
-the repo lives at `~/.config/nixos` and i reference it explicitly, no `/etc/nixos` symlink.
+the repo lives at `~/.config/nixos` (`repoPath` in `flake.nix`, change it for a clone elsewhere) and i reference it explicitly, no `/etc/nixos` symlink.
 the aliases are defined in `home/shell.nix`.
-with no `#attr` on the flake, nixos-rebuild picks the config matching my hostname.
+with no `#attr` on the flake, nh picks the config matching my hostname. plain `nixos-rebuild switch --elevate sudo --flake <path>` still works, a fresh install has no nh yet.
 see `docs/bootstrap.md` for the first build on a fresh install (where the aliases do not exist yet).
 
 ## how it fits together
@@ -44,7 +44,7 @@ modules/                 system side, one file per domain, default.nix imports t
   optional/              the toggled modules: gaming, nvidia, work, laptop, llm, recording
 home/                    home manager side, one file per program, default.nix imports them all
   optional/              the toggled modules: gaming, arkenfox
-configs/                 raw config files wired in from modules/ and home/ (nvim, waybar, firefox)
+configs/                 raw config files wired in from modules/ and home/ (nvim, niri, ashell, firefox)
 hosts/nixos/             empty starter host a fork begins from
 hosts/<host>/            my machines: hardware-configuration.nix, configuration.nix, home.nix
   configs/               raw configs only that machine uses (goxlr, wireplumber)
@@ -70,7 +70,7 @@ that copies this whole repo into an empty dir. then:
    ```bash
    sudo nixos-generate-config --show-hardware-config > hosts/nixos/hardware-configuration.nix
    ```
-5. `sudo nixos-rebuild switch --flake .#nixos`
+5. `nixos-rebuild switch --elevate sudo --flake .#nixos` (an older iso spells the flag `--sudo`)
 
 the build fails until step 4 is done, that is on purpose.
 nixos will not build a system with no root filesystem, so you cannot switch into a generation that will not boot.
@@ -78,7 +78,7 @@ nixos will not build a system with no root filesystem, so you cannot switch into
 rebuilding one of my actual machines straight from github, no clone needed:
 
 ```bash
-sudo nixos-rebuild switch --flake github:EricKrevalis/nixos#desktop
+nixos-rebuild switch --elevate sudo --flake github:EricKrevalis/nixos#desktop
 ```
 
 ## conventions
@@ -88,9 +88,9 @@ no hand editing the running copy.
 
 - config files: keep the real file in `configs/`, point at it from the module:
   ```nix
-  xdg.configFile."waybar/style.css".source = ../configs/waybar/style.css;
+  xdg.configFile."app/config".source = ../configs/app/config;
   ```
-- scripts are packaged onto PATH with `writeShellApplication` next to the program they belong to (the power menu lives in `home/fuzzel.nix`)
+- scripts are packaged onto PATH with `writeShellApplication` next to the program they belong to (the power menu lives in `home/wlogout.nix`)
 - `docs/` is just notes for me, nothing there affects the build
 
 github actions evaluates the flake on every push (`.github/workflows/check.yml`).

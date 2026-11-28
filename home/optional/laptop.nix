@@ -1,18 +1,21 @@
 { config, settings, pkgs, lib, ... }:
 
 let
-  # matches the powermenu's colors/border.
+  # colors and border like the launcher's.
   colors = config.lib.stylix.colors;
   border = "${colors.base0F}ff";
 in
 # laptop-specific keybinds and tooling, enabled by the laptop toggle in flake.nix.
 lib.mkIf settings.laptop {
-  wayland.windowManager.sway.config.keybindings = lib.mkOptionDefault {
-    "XF86MonBrightnessUp"   = "exec brightnessctl set 5%+";
-    "XF86MonBrightnessDown" = "exec brightnessctl set 5%-";
-  };
+  # brightness keys, a second binds block merges with the one in configs/niri/config.kdl.
+  host.niriConfig = ''
+    binds {
+        XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+        XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    }
+  '';
 
-  # performance profile picker, opened from the waybar battery pill.
+  # performance profile picker, opened from its launcher entry below.
   # own compact fuzzel config, sized for a short profile list.
   home.packages = [
     (
@@ -58,4 +61,13 @@ lib.mkIf settings.laptop {
       }
     )
   ];
+
+  # the profile picker in the launcher's app list.
+  xdg.desktopEntries.laptop-menu = {
+    name = "Performance profile";
+    exec = "laptop-menu";
+    terminal = false;
+    icon = "preferences-system-power";
+    categories = [ "System" ];
+  };
 }

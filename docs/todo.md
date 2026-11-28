@@ -4,16 +4,16 @@ the sections below are the real list, each task lives in one with a status:
   [ ] todo   [!] planned   [?] testing   [x] done
 TODO and testing at the top just mirror the [!] and [?] items. ideas is the tagged idea pool, done the archive.
 
-refs: https://github.com/swaywm/sway/wiki/Useful-add-ons-for-sway
-      https://github.com/Alexays/Waybar/wiki/Examples
+refs: https://niri-wm.github.io/niri/ (wiki, important software and nvidia pages)
 
 ## TODO:
+- [!] the stack rethink comes first, its priority list is "next up" in ~/stack-plan/stack.md (niri + ashell, ghostty, nvim as an ide, zoxide)
 - [!] surface kernel still compiles locally, ~2h whenever it changes. next up a weekly ci job that caches it, details in the builds section.
 - [ ] discord (vesktop) screenshare still a bit buggy, wayland screencast portal/pipewire, details in the gaming section.
 
 ## testing / work-in-progress:
-- [?] stylix live on the gruvbox-material-dark-medium bundle, no overrides. visual pass: foot, fuzzel, mako, zathura, gtk apps, fzf, lazygit, swaylock, bat, btop. firefox and mangohud stay off stylix, waybar, the sway borders and nvim read the palette themselves.
-- [?] cfgs/keybinds in current stack (py, sh, lua, md / nvim / sway / plugins)
+- [?] stylix live on the gruvbox-material-dark-medium bundle, no overrides. visual pass: ghostty, fuzzel, zathura, gtk apps, fzf, lazygit, swaylock, bat, btop. firefox and mangohud stay off stylix, ashell, the niri borders and nvim read the palette in nix.
+- [?] cfgs/keybinds in current stack (py, sh, lua, md / nvim / niri / plugins)
 - [?] typst stack (tinymist + typstyle + browser preview)
 - [?] jupyter (jupyterlab in a firefox window, default kernel from nix, opened from nvim)
 - [?] language toolchains (rust, c/c++, js/ts, python via the jupyter env) + direnv
@@ -25,26 +25,29 @@ refs: https://github.com/swaywm/sway/wiki/Useful-add-ons-for-sway
 ## base:
 
 - [ ] calculator (own app or fuzzel calc mode)
-- [ ] powermenu eats shifted keys. cursor-home in home/fuzzel.nix lists lowercase letters and bare digits only, so a stray capital or !@#$ filters the hidden list instead of doing nothing. catch the shifted row too.
+- [x] powermenu eats shifted keys: gone with the fuzzel menu, the power menu is a patched wlogout now (home/wlogout.nix), no letters act at all.
 - [ ] archives dead in thunar, fine in yazi. thunar-archive-plugin looks for the helper under its own store path, xarchiver ships xarchiver.tap under xarchiver's. two packages, two paths, so the plugin finds nothing and the context menu stays empty. needs the tap reachable from one place.
 
 ## direction:
 
 bigger questions about the shape of the setup, minimal may have gone too far. research first, this is a rebuild not a package add.
 - [ ] launcher: fuzzel is thin. see what a fuller one gives (calc, emoji, file search, window switch) and whether it earns the weight
-- [ ] pdf and images: zathura and swayimg only read, decide if bare viewers are still the right call
-- [ ] tiling itself, sway may not be what i want anymore. look at floating or hybrid and what switching would cost
+- [!] pdf and images: tracked in ~/stack-plan/stack.md next up (pdf viewer with buttons, quick image edits)
+- [x] tiling itself: niri replaced sway, smoother and more stable here. sway stack removed 2026-11-28
 - [ ] judge the above as one build, not app by app, that's the whole point of asking
+
+## niri + ashell:
+
+tracked in ~/stack-plan/stack.md, "next up" and the niri trial log.
 
 ## polish:
 
 - [ ] office suite (libreoffice), docx/xlsx/odt/pptx, also csv/rtf, no handler now
 - [ ] email client, wires mailto + .eml/mbox/.vcard, all unhandled now. thunderbird through proton bridge, bridge needs a keyring (none now)
 - [ ] calendar, wires .ics + webcal://, unhandled now
-- [ ] pdf annotation and forms (zathura is read-only, okular or similar)
 - [ ] image editor (gimp or krita), RAW + .xcf, swayimg only views, no edit
 - [ ] password manager: bitwarden (eu region), no browser extension, argon2id kdf. test rbw + fuzzel (rofi-rbw/fuzzel-rbw, type via wtype not clipboard) against the bitwarden desktop app, web vault for managing meanwhile. vaultwarden self-host long-term
-- [ ] cliphist skips password copies, the wl-paste watcher in home/sway.nix stores everything to ~/.cache/cliphist/db now
+- [ ] cliphist skips password copies, the wl-paste watcher in home/niri.nix stores everything to ~/.cache/cliphist/db now
 - [ ] torrent client, wires magnet:// + .torrent, unhandled now
 - [ ] note taking: notesnook (essential plan for checklists) or standard notes free (plain text), undecided
 
@@ -52,7 +55,7 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 
 ### dev:
 - [?] previews fixed, typst/md open a dedicated firefox instance (own profile under firefox-previews/), opens with the file, :q closes window and server, nothing left running, super+shift+q clean. verifying in use.
-- [ ] lsp + completion foundation: servers from nixpkgs (no mason), calm manual completion, nix/lua/bash/python/markdown
+- [x] lsp + completion foundation: servers from nixpkgs (no mason), calm manual completion, nix/lua/bash/python/markdown
 - [ ] nvim colorscheme off the stylix palette, a base16 colorscheme in lazy reading the generated scheme, not its own theme
 - [?] typst: treesitter grammar + tinymist server, typstyle format, typst-preview.nvim live browser preview
 - [ ] latex: treesitter grammar + texlab server + vimtex for build and forward/inverse pdf search
@@ -73,6 +76,7 @@ bigger questions about the shape of the setup, minimal may have gone too far. re
 - [ ] ultra lategame: pi harness, ponytail/caveman, maybe open LLM, huge optimizations
 
 ### nvim, to explore later:
+- [ ] snacks.nvim with image on (part of "nvim as the ide" in ~/stack-plan/stack.md), needs ghostty or kitty. per feature extras: gs (pdf), tectonic or pdflatex (latex math), mmdc (mermaid), treesitter grammars for images inside docs (latex, typst, html, css)
 - [ ] gitsigns: git gutter signs, stage/reset/navigate hunks, inline blame, complements lazygit's commit view
 - [ ] mini.surround: add/change/delete the pair around text, manual so not aggressive
 - [ ] treesitter-textobjects: function/class/argument motions, source matched from nix like the grammars
@@ -118,7 +122,7 @@ cleanup nix doesn't handle on its own.
 
 ## home-manager:
 
-- [ ] neovim config
+- [ ] nvim as the ide: file tree, agent chat, toggled terminal, previews. plan in ~/stack-plan/stack.md, next up 15
 - [ ] remaining ssh work (tunnel/jump hosts, per secrets.md). remote resilience: tmux for session persistence, mosh on top only for flaky/roaming links (needs a udp port open), pair mosh with tmux not zellij.
 
 ## secrets:
@@ -164,58 +168,56 @@ not committed. pull one up into a section above when it's worth doing.
 
 ### desktop
 - [ ] removable drive tray icon/applet, so usb sticks can be ejected safely without a terminal
-- [ ] per-app window rules: workspace assigns, scratchpad terminal
-- [ ] window resize/move binds, a dedicated resize mode
+- [ ] per-app workspace assigns if wanted, `open-on-workspace` window rules in configs/niri/config.kdl. niri has no scratchpad
+- [x] window resize/move binds: niri's Mod+R preset widths, Mod+-/= width, Mod+Shift+-/= height, no mode needed
 - [ ] thunar thumbnails: ffmpegthumbnailer for video, poppler for pdf
 - [ ] gtk + qt theming for one consistent look, mismatched now
-- [ ] kanshi hotplug profiles, auto-apply the layout on monitor connect (laptop win)
-- [ ] volume/brightness osd, only the wiremix tui now
-- [ ] keybind cheatsheet overlay
+- [x] hotplug monitor layouts: niri applies its per-output config on connect, no kanshi
+- [x] volume osd: ashell shows a popup on volume change and the % in the bar (configs/ashell/config.toml). brightness osd only matters on the laptop, open until the surface runs niri + ashell
+- [x] keybind cheatsheet overlay: niri's Mod+Shift+/ hotkey overlay
 - [ ] caps lock remap, pointer accel/scroll settings
 - [ ] emoji picker on a keybind
-- [ ] mako do-not-disturb toggle for games and calls
+- [x] do-not-disturb toggle for games and calls: ashell's settings menu has one, mutes notifications until toggled back
 - [ ] per-monitor wallpapers or rotation
 - [ ] font rendering knobs (hinting, subpixel)
 - [ ] force or auto dark mode across gtk apps
-- [ ] gammastep tray icon (gammastep-indicator), same schedule. trying `tray = true` now, verify the indicator and the fixed-time service coexist, roll back if the applet wants to own scheduling.
+- [x] night light indicator: gammastep and its 45 MB tray icon replaced by sunsetr with a button in ashell (home/sunsetr.nix), 12 MB in total.
 - [ ] cliphist size limit or clear on boot
 - [ ] clipboard-only screenshot grab, separate from satty
 - [ ] scratch note / quick-capture keybind
 - [ ] lighter screen recording (wf-recorder), obs sits behind the `recording` toggle now
 
 ### shell + tools
-- [ ] eza (ls), tealdeer (tldr), dust + duf, sd, yq, glow
-- [ ] jq, still not installed
+- [ ] eza (ls), dust + duf, sd, yq, glow. tealdeer done 2026-11-28 (home/tealdeer.nix)
+- [x] jq, in modules/packages.nix
 - [x] yazi tui file manager
 - [ ] atuin shell history, decide deliberately
-- [ ] nh + nix-output-monitor for nicer rebuilds
-- [ ] nix-tree and nix-index for closure and package spelunking
+- [x] nh for nicer rebuilds, behind nrs/nrb. nh 4.5 draws the build tree itself, nix-output-monitor not needed
+- [ ] nix-tree for closure spelunking. nix-index done 2026-11-28: prebuilt small database, a package hint for unknown commands and `, cmd` (home/nix-index.nix)
 - [ ] comma, run any nixpkgs program without installing
 - [ ] tmux or zellij
 - [ ] git commit signing + a global gitignore
 
 ### system
 - [x] fstrim for ssd health, on by default in nixos, see docs/hardware.md
-- [ ] swap: zram or a real partition, none now
-- [ ] earlyoom or systemd-oomd so memory load can't hard-lock the box
+- [x] swap and an out of memory guard: 8 GiB swap file + zswap + systemd-oomd on user slices (modules/memory.nix)
 - [ ] firewall, confirm what's open
 - [ ] systemd-boot configurationLimit so the boot menu stops growing
 - [ ] scheduled backups (restic or borg), nothing protected now
-- [ ] dns hardening (systemd-resolved, optional doh)
-- [ ] vpn (tailscale or wireguard)
+- [!] dns, vpn, ssh server: tracked under "later" in ~/stack-plan/stack.md next up
 - [ ] btrfs/zfs snapshots if the filesystem supports it
 - [ ] printing + scanning if the need ever comes up
 - [ ] monitor color/icc profiles
-- [ ] apparmor, secure boot (lanzaboote), tighter polkit rules
+- [ ] apparmor, tighter polkit rules. secure boot moved to the research list of ~/stack-plan/stack.md
 - [ ] ntp/clock format
 - [ ] disable the pc speaker beep
-- [ ] hdr, parked, not really there on sway yet
+- [ ] hdr, parked, check niri's state before picking it up
 - [ ] update flow, compare the options before picking one. seen on 2026-11-26:
   ci: DeterminateSystems/update-flake-lock opens a weekly pr with the new lock. fits next to the planned kernel cachix job, then merge, pull, nrs.
   local: `nh os switch --update` shows the package diff, `nh clean` handles gc. nh is already listed under shell + tools.
   unattended: system.autoUpgrade on the flake, a timer that can commit the lock and reboot. risky unwatched, would start a 2h kernel compile on the surface.
-  gui: nixbit (kde tray app, pulls the repo, shows new commits, runs the rebuild), nixos-updater (codeberg, tray, assumes /etc/nixos), nixdatifier (generation timeline and diffs), update checker (hourly notify only, /etc/nixos). none fit sway well yet.
-  small one: a waybar pill that lights up while the weekly update pr is open.
+  gui: nixbit (kde tray app, pulls the repo, shows new commits, runs the rebuild), nixos-updater (codeberg, tray, assumes /etc/nixos), nixdatifier (generation timeline and diffs), update checker (hourly notify only, /etc/nixos). none tested on niri yet.
+  small one: an ashell custom module that lights up while the weekly update pr is open.
 
 ## done:
 

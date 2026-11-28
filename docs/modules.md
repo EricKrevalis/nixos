@@ -8,21 +8,21 @@ what each file holds and where new things go.
 - `boot.nix`: systemd-boot.
 - `network.nix`: hostname, NetworkManager, openssh (key generation only, firewall closed).
 - `locale.nix`: timezone plus the en_US/en_DK/en_IE locale split.
-- `desktop.nix`: the session. tty autologin, sway launch via `loginShellInit`, swayfx, hardware.graphics, xdg portals (with the screenshare patches), soteria polkit agent, swaylock pam. also declares the launch hooks (`host.sessionPreExec`, `host.swayLaunchArgs`) the nvidia module fills.
+- `session.nix`: the session. tty autologin, niri launch via `loginShellInit` (`niri-session`), the niri module (its portals: gnome for screen capture, gtk for the rest), xwayland-satellite, hardware.graphics, soteria polkit agent, swaylock pam, speech-dispatcher off. also declares the launch hook (`host.sessionPreExec`) the nvidia module fills.
 - `audio.nix`: pipewire stack, bluetooth.
 - `storage.nix`: thunar plus volman and archive plugins, gvfs, tumbler, udisks2, fwupd toggle (off).
 - `fonts.nix`: the explicit font set, default packages off.
 - `stylix.nix`: system-wide theming from the gruvbox-material-dark-medium bundle, pinned fonts. keeps the scheme package out of gc.
 - `packages.nix`: system packages (core cli, desktop tooling, global toolchains) and the nixpkgs config.
 - `users.nix`: the user account, zsh system wide so it works as the login shell.
-- `nix.nix`: flakes, store optimization, the nix-community cache, weekly gc, channels off, sops-nix age key config.
+- `nix.nix`: flakes, store optimization, the nix-community cache, weekly gc, channels off, nh (behind nrs/nrb, its own clean off), sops-nix age key config.
 
 ## modules/optional/ (toggled)
 
 - `gaming.nix` (`gaming`): steam + GE-Proton, gamescope, gamemode, vesktop, 32-bit GL, vm.max_map_count bump.
-- `nvidia.nix` (`nvidia`): proprietary driver, modesetting, open kernel modules, the wlroots env vars and `--unsupported-gpu` fed through the launch hooks.
+- `nvidia.nix` (`nvidia`): proprietary driver, modesetting, open kernel modules, the gbm/glx env vars fed through the launch hook, the vram profile that stops niri pooling freed memory.
 - `work.nix` (`work`): eduvpn client, teams, the vpn network tweaks.
-- `laptop.nix` (`laptop`): brightnessctl for backlight control.
+- `laptop.nix` (`laptop`): brightnessctl for backlight control, upower for the battery in ashell.
 - `llm.nix` (`llm`): ollama. nvidia hosts get the gpu server plus the cuda cache, everything else only the client, for a server on another machine.
 - `recording.nix` (`recording`): obs studio, virtual camera off.
 
@@ -34,14 +34,15 @@ the exceptions that bundle a bit more:
 - `theme.nix`: gtk dark, icon theme, cursor.
 - `shell.nix`: zsh, starship, zoxide, fzf, direnv.
 - `mime.nix`: default apps plus the iso-mount helper.
-- `waybar.nix`: the bar, also declares `host.persistentWorkspaces`, the workspace map a host fills in its `home.nix` next to the monitor layout.
+- `niri.nix`: generates `~/.config/niri/config.kdl`. includes the hand-written `configs/niri/config.kdl`, adds the named workspaces, stylix border colors, cursor, startup programs, then the host's `host.niriConfig`. declares `host.persistentWorkspaces`, the workspace map a host fills in its `home.nix` next to the monitor layout.
+- `ashell.nix`: the bar and notification daemon, patched (`modules/patches/ashell-niri-workspaces.patch`, see `docs/maintenance.md`). config built from `configs/ashell/config.toml` plus the stylix colors (ashell has no include), changes need nrs. workspace pills base0A on every monitor, background base00 at 60% brightness so the bar sits darker than the windows.
 - `nvim.nix`: the editor tooling (grammars, lsp servers, formatters), the lua config is an out-of-store symlink to `configs/nvim`.
 
 ## home/optional/ (toggled)
 
-- `gaming.nix` (`gaming`): steam fullscreen rule, mangohud.
+- `gaming.nix` (`gaming`): mangohud. the steam fullscreen rule is a window rule in `configs/niri/config.kdl`.
 - `arkenfox.nix` (`arkenfox`): the hardened firefox profile, user.js, ublock, theme.
-- `laptop.nix` (`laptop`): brightness keybinds via brightnessctl, the performance profile menu behind the waybar battery pill.
+- `laptop.nix` (`laptop`): brightness keys as niri binds through `host.niriConfig`, the performance profile menu with its launcher entry.
 
 ## where new things go
 

@@ -11,12 +11,12 @@
     ];
   };
 
-  # desktop Exec can't hold quotes or semicolons, this script runs the foot/zsh/y chain instead.
+  # desktop Exec can't hold quotes or semicolons, this script runs the ghostty/zsh/y chain instead.
   home.packages = [
     (pkgs.writeShellApplication {
       name = "yazi-term";
-      runtimeInputs = [ pkgs.foot ];
-      text = ''foot zsh -ic 'y; exec zsh' '';
+      runtimeInputs = [ pkgs.ghostty ];
+      text = ''ghostty +new-window -e zsh -ic 'y; exec zsh' '';
     })
   ];
 

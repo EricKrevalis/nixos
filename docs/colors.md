@@ -5,17 +5,18 @@ what sets the colors right now, plus the old hand-tuned forest palette in case i
 ## what's live
 
 stylix themes everything from one base16 bundle, `gruvbox-material-dark-medium`, set in `modules/stylix.nix` with no overrides.
-apps with a stylix target follow it on their own: foot, mako, zathura, gtk, fzf, lazygit, swaylock, bat, btop and the rest.
+apps with a stylix target follow it on their own: ghostty, zathura, gtk, fzf, lazygit, swaylock, bat, btop and the rest.
 starship uses plain named colors (green, red, blue). those follow the terminal palette too.
 
 a few apps pick palette slots themselves, still no hex anywhere:
 
 | app | where | slots |
 | --- | --- | --- |
-| sway borders | `home/sway.nix` | base0F focused, base02 unfocused, base08 urgent, base00 background |
-| waybar | `home/waybar.nix` | base0F text, icons, focused workspace and pill border. base01 pill background. base0A clock, occupied workspaces, battery warning. base03 empty workspaces. base0C workspace hover. base04 muted and disconnected. base08 battery critical |
+| niri borders | `home/niri.nix` | base0F focused, base02 unfocused, base08 urgent |
+| ashell | `home/ashell.nix` | base05 text, base0F primary, base0B success, base0A warning and the workspace pills, base08 danger. background base00 at 60% brightness, computed in nix |
 | fuzzel | `home/fuzzel.nix` | border pulled to base0F, the rest from stylix's fuzzel target |
-| power menu, laptop menu | `home/fuzzel.nix`, `home/optional/laptop.nix` | own ini files the target can't reach, same mapping as fuzzel: base00 background, base05 text, base0A match, base02 selection, base0F border |
+| power menu | `home/wlogout.nix` | no stylix target. base00 dimmed background, base01 buttons, base02 border and hover, base0F focus fill with base00 text and icons, base05 text and icons |
+| laptop menu | `home/optional/laptop.nix` | own ini file the target can't reach, same mapping as fuzzel: base00 background, base05 text, base0A match, base02 selection, base0F border |
 | nvim | `home/nvim.nix` | all 16 slots exported as lua, `lua/plugins/colorscheme.lua` hands them to base16-nvim |
 | mangohud | `home/optional/gaming.nix` | base05 text, base00 background, base0B gpu, base0D cpu, its own low alpha kept |
 
@@ -30,7 +31,7 @@ off stylix on purpose:
 
 the look before stylix: forest green, burnt orange and brown on dark backgrounds.
 the accent shifted per surface (sway borders brown, waybar orange, starship green and orange), never one tight palette.
-the old waybar stylesheet sits unchanged in `configs/waybar/archive/style-hand-tuned-forest.css`.
+the old waybar stylesheet is in git history, `configs/waybar/archive/style-hand-tuned-forest.css`, removed with the sway stack.
 
 | hex | rough name | used for |
 | --- | --- | --- |
@@ -75,5 +76,4 @@ the same palette as base16 slots, the way it sat in `modules/stylix.nix` before 
 
 - modules/optional/gaming.nix: `nixpkgs#351516` is a github issue reference.
 - home/optional/gaming.nix: mangohud `alpha` and `background_alpha` are opacity.
-- mako (home/mako.nix) sets only `border-radius`, its colors come from stylix's mako target.
-- foot (home/foot.nix) sets no colors, they come from stylix's foot target.
+- ghostty (home/ghostty.nix) sets no colors, they come from stylix's ghostty target.

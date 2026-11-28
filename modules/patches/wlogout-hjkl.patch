@@ -1,0 +1,97 @@
+--- a/main.c
++++ b/main.c
+@@ -49,6 +49,9 @@
+ static gboolean show_bind = FALSE;
+ static gboolean no_span = FALSE;
+ static gboolean layershell = FALSE;
++/* buttons in layout order, the keyboard steps through this list */
++static GtkWidget **focus_order = NULL;
++static int focus_count = 0;
+ 
+ static struct option long_options[] = {
+     {"help", no_argument, NULL, 'h'},
+@@ -383,6 +386,8 @@
+         if (tok[i].type == JSMN_OBJECT)
+         {
+             num_buttons++;
++            /* no keybind set means no key, malloc leaves this unset */
++            buttons[num_buttons - 1].bind = 0;
+             buttons[num_buttons - 1].yalign = 0.9;
+             buttons[num_buttons - 1].xalign = 0.5;
+             buttons[num_buttons - 1].circular = FALSE;
+@@ -510,12 +515,50 @@
+     gtk_main_quit();
+ }
+ 
++/* focus the button step places away in layout order, wraps around at the ends */
++static void step_focus(GtkWidget *window, int step)
++{
++    if (focus_count == 0)
++    {
++        return;
++    }
++    GtkWidget *current = gtk_window_get_focus(GTK_WINDOW(window));
++    int index = -1;
++    for (int i = 0; i < focus_count; i++)
++    {
++        if (focus_order[i] == current)
++        {
++            index = i;
++        }
++    }
++    int next = index < 0 ? 0 : (index + step + focus_count) % focus_count;
++    gtk_widget_grab_focus(focus_order[next]);
++}
++
+ static gboolean check_key(GtkWidget *widget, GdkEventKey *event, gpointer data)
+ {
+-    if (event->keyval == GDK_KEY_Escape)
++    switch (event->keyval)
+     {
++    case GDK_KEY_Escape:
++    case GDK_KEY_q:
+         gtk_main_quit();
+         return TRUE;
++    /* own list instead of gtk's direction search, which skips buttons in this layout */
++    case GDK_KEY_h:
++    case GDK_KEY_k:
++    case GDK_KEY_Left:
++    case GDK_KEY_Up:
++        step_focus(widget, -1);
++        return TRUE;
++    case GDK_KEY_l:
++    case GDK_KEY_j:
++    case GDK_KEY_Right:
++    case GDK_KEY_Down:
++        step_focus(widget, 1);
++        return TRUE;
++    /* gtk presses the focused button on space too, only enter confirms */
++    case GDK_KEY_space:
++        return TRUE;
+     }
+     for (int i = 0; i < num_buttons; i++)
+     {
+@@ -630,6 +673,7 @@
+ 
+     gtk_grid_set_row_spacing(GTK_GRID(grid), space[0]);
+     gtk_grid_set_column_spacing(GTK_GRID(grid), space[1]);
++    gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
+ 
+     gtk_widget_set_margin_top(grid, margin[0]);
+     gtk_widget_set_margin_bottom(grid, margin[1]);
+@@ -647,6 +691,7 @@
+     }
+ 
+     GtkWidget *but[buttons_per_row][num_col];
++    focus_order = malloc(sizeof(GtkWidget *) * buttons_per_row * num_col);
+ 
+     int count = 0;
+     for (int i = 0; i < buttons_per_row; i++)
+@@ -677,6 +722,7 @@
+             gtk_widget_set_hexpand(but[i][j], TRUE);
+             gtk_widget_set_vexpand(but[i][j], TRUE);
+             gtk_grid_attach(GTK_GRID(grid), but[i][j], i, j, 1, 1);
++            focus_order[focus_count++] = but[i][j];
+             count++;
+         }
+     }

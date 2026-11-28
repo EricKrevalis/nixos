@@ -1,0 +1,106 @@
+# ashell bar, also the notification daemon.
+# read by home/ashell.nix, which adds the stylix colors and writes ~/.config/ashell/config.toml.
+# ashell has no include, so changes here need nrs.
+position = "Top"
+outputs = "All"
+
+[modules]
+# one group per side, separate islands would add a fixed xxs gap between them.
+left = [ [ "Power", "Files", "Terminal", "Search", "Tempo" ] ]
+center = [ [ "Overview", "Workspaces", "Overview" ] ]
+right = [ [ "Tray", "MediaPlayer", "Privacy", "NightLight", "Notifications", "Settings" ] ]
+
+[workspaces]
+visibility_mode = "MonitorSpecific"
+indicator_format = "NameAndIcons"
+
+[tempo]
+clock_format = "%a %d %b  %H:%M"
+# open-meteo by city name, refreshed every 30 min.
+weather_location = { City = "Hamburg" }
+
+[media_player]
+indicator_format = "Icon"
+
+[notifications]
+toast = true
+toast_position = "TopRight"
+toast_timeout = 5000
+grouped = true
+
+[settings]
+lock_cmd = "loginctl lock-session"
+shutdown_cmd = "systemctl poweroff"
+reboot_cmd = "systemctl reboot"
+suspend_cmd = "systemctl suspend"
+logout_cmd = "niri msg action quit --skip-confirmation"
+remove_airplane_btn = true
+audio_indicator_format = "IconAndPercentage"
+
+# volume popup on change, off by default.
+[osd]
+enabled = true
+
+[appearance]
+font_name = "Atkinson Hyperlegible Mono"
+blur = "never"
+scale_factor = 0.7
+
+[appearance.bar]
+surface = "solid"
+# xxs is 3 px, kept on the sides. no top or bottom padding, the bar is as short as its contents.
+padding = [ 0.0, 3.0, 0.0, 3.0 ]
+margin = "none"
+
+# about 11 px between every icon. modules in a group get that from their own button padding (group spacing none),
+# inside a module it comes from spacing md. tray buttons carry ~7 px padding, so 6 px spacing lands at 11.
+[appearance.modules.settings]
+spacing = "md"
+
+[appearance.modules.tray]
+spacing = 6.0
+
+[appearance.modules.privacy]
+spacing = "md"
+
+[appearance.modules.tempo]
+spacing = "md"
+
+# launcher group on the left.
+[[CustomModule]]
+name = "Power"
+icon = "󰐥"
+command = "powermenu"
+
+[[CustomModule]]
+name = "Files"
+icon = "󰉋"
+command = "thunar"
+
+[[CustomModule]]
+name = "Terminal"
+icon = "󰆍"
+command = "ghostty +new-window"
+
+[[CustomModule]]
+name = "Search"
+icon = "󰍉"
+command = "fuzzel"
+
+# niri overview, same as Mod+O.
+[[CustomModule]]
+name = "Overview"
+icon = "󰕰"
+command = "niri msg action toggle-overview"
+
+# sunsetr night light (home/sunsetr.nix). click toggles the neutral preset, the icon follows the sun period.
+# sun by day, one horizon icon for both fades, moon at night, bulb while the neutral preset is on.
+[[CustomModule]]
+name = "NightLight"
+icon = "󰖙"
+command = "nightlight-toggle"
+listen_cmd = "nightlight-status"
+icons.'default day' = "󰖙"
+icons.'default (sunset|sunrise)' = "󰖚"
+icons.'default night' = "󰖔"
+icons.'neutral.*' = "󰌶"

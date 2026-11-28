@@ -27,7 +27,15 @@ return {
 
     -- close the preview window, does nothing if it's already gone.
     local function close_window()
-      vim.system({ "swaymsg", '[app_id="typst-preview"] kill' })
+      local ok, out = pcall(function()
+        return vim.system({ "niri", "msg", "-j", "windows" }, { text = true }):wait()
+      end)
+      if not ok or out.code ~= 0 then return end
+      for _, w in ipairs(vim.json.decode(out.stdout)) do
+        if w.app_id == "typst-preview" then
+          vim.system({ "niri", "msg", "action", "close-window", "--id", tostring(w.id) }):wait()
+        end
+      end
     end
 
     -- stop the preview the active buffer owns, if any.

@@ -1,14 +1,14 @@
-{ lib, ... }:
+{ settings, lib, ... }:
 {
   programs.zsh = {
     enable = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
-    # rebuild shortcuts. flake referenced explicitly, no /etc/nixos symlink.
-    # no #attr, so nixos-rebuild builds nixosConfigurations.<hostname> for the current host.
+    # rebuild shortcuts through nh (modules/nix.nix). flake path spelled out, windows of the running ghostty
+    # don't see NH_FLAKE until the next login. no #attr, nh builds nixosConfigurations.<hostname>.
     shellAliases = {
-      nrs = "sudo nixos-rebuild switch --flake ~/.config/nixos";
-      nrb = "sudo nixos-rebuild boot --flake ~/.config/nixos";
+      nrs = "nh os switch ${settings.repoPath}";
+      nrb = "nh os boot ${settings.repoPath}";
     };
     initContent = lib.mkMerge [
       ''
@@ -19,12 +19,12 @@
         # copies flake.nix and .envrc from the devshell template into the current dir.
         # turns direnv on for it.
         initDev() {
-          nix flake init -t ~/.config/nixos#devshell && direnv allow
+          nix flake init -t ${settings.repoPath}#devshell && direnv allow
         }
       ''
-      # --cmd cd makes cd a frecency-aware superset of the builtin, real paths still work.
+      # z jumps by frecency, cd stays the builtin.
       (lib.mkAfter ''
-        eval "$(zoxide init zsh --cmd cd)"
+        eval "$(zoxide init zsh)"
       '')
     ];
   };

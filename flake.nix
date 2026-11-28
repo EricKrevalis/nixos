@@ -20,15 +20,22 @@
       # one nixpkgs in the lock instead of two. its modules use the system one anyway.
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # prebuilt package index for command-not-found and comma, refreshed weekly upstream.
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, sops-nix, stylix, nixos-hardware, ... }:
+  outputs = { nixpkgs, home-manager, sops-nix, stylix, nixos-hardware, nix-index-database, ... }:
     let
       lib = nixpkgs.lib;
 
       # shared by every host, per-host blocks override these.
-      common = {
+      common = rec {
         username = "eric";
+        # the clone's working folder. niri's config include, the nvim config link, nrs/nrb and initDev point here.
+        repoPath = "/home/${username}/.config/nixos";
         timezone = "Europe/Berlin";
         locale = "en_US.UTF-8";
         gitName = "Eric Krevalis";
@@ -41,7 +48,7 @@
         work = false; # eduvpn, teams, zotero, bun, tailscale
         nvidia = false; # the proprietary nvidia gpu stack
         arkenfox = false; # arkenfox-hardened firefox, needs manual uBlock and exception upkeep
-        laptop = false; # brightness keys, battery pill, performance profile menu
+        laptop = false; # brightness keys, battery via upower, performance profile menu
         llm = false; # ollama, gpu server on nvidia hosts, client only everywhere else
         recording = false; # obs studio for screen and webcam recording
       };
@@ -61,7 +68,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "backup";
-            home-manager.extraSpecialArgs = { inherit settings; };
+            home-manager.extraSpecialArgs = { inherit settings nix-index-database; };
             home-manager.users.${settings.username}.imports = [
               ./home
               ./hosts/${settings.hostname}/home.nix
@@ -118,7 +125,7 @@
       # the template is this whole repo. delete hosts/desktop and hosts/surface, set your values in common, start from the nixos host entry.
       templates.default = {
         path = ./.;
-        description = "sway desktop flake, start from the hosts/nixos starter host";
+        description = "niri desktop flake, start from the hosts/nixos starter host";
       };
 
       # per-project devShell starter files, see templates/devshell/.

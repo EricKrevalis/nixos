@@ -20,7 +20,7 @@
       monospace = [ "Atkinson Hyperlegible Mono" "Symbols Nerd Font Mono" ];
       emoji     = [ "Noto Color Emoji" ];
     };
-    # the aliases above only reach apps asking for "monospace", ones naming a concrete family (foot, stylix) skip them.
+    # the aliases above only reach apps asking for "monospace", ones naming a concrete family (ghostty, stylix) skip them.
     # append symbols to every request, picked only for nerd icons the named font lacks, else those fall to dejavu.
     # strong binding, a weak one loses the icon slot back to dejavu.
     # generic serif renders sans, no serif face used by default.

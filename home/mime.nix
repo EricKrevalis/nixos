@@ -1,12 +1,12 @@
 { lib, pkgs, ... }:
 
 {
-  # call foot directly, the packaged nvim.desktop wants a default terminal.
+  # opens in ghostty directly, the packaged nvim.desktop wants a default terminal.
   xdg.desktopEntries.nvim = {
     name = "Neovim";
     genericName = "Text Editor";
     icon = "nvim";
-    exec = "foot nvim %F";
+    exec = "ghostty +new-window -e nvim %F";
     terminal = false;
     mimeType = [ "text/plain" ];
     categories = [ "Utility" "TextEditor" ];
@@ -88,7 +88,7 @@
           # folders to thunar, else zathura's comicbook plugin claims inode/directory.
           "inode/directory" = "thunar.desktop";
           # terminal for gui-launched Terminal=true apps (nvim), unset by default.
-          "x-scheme-handler/terminal" = "foot.desktop";
+          "x-scheme-handler/terminal" = "com.mitchellh.ghostty.desktop";
           # double-click an iso to loop-mount it, see the iso-mount handler above.
           "application/x-cd-image" = "iso-mount.desktop";
           "application/x-iso9660-image" = "iso-mount.desktop";

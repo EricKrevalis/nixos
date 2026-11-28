@@ -25,7 +25,15 @@ return {
     -- auto_close only shuts the page, this makes sure the window closes too.
     local group = vim.api.nvim_create_augroup("markdown_preview_auto", { clear = true })
     local function close_window()
-      vim.system({ "swaymsg", '[app_id="markdown-preview"] kill' })
+      local ok, out = pcall(function()
+        return vim.system({ "niri", "msg", "-j", "windows" }, { text = true }):wait()
+      end)
+      if not ok or out.code ~= 0 then return end
+      for _, w in ipairs(vim.json.decode(out.stdout)) do
+        if w.app_id == "markdown-preview" then
+          vim.system({ "niri", "msg", "action", "close-window", "--id", tostring(w.id) }):wait()
+        end
+      end
     end
     vim.api.nvim_create_autocmd("BufUnload", {
       group = group,

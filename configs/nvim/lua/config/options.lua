@@ -41,4 +41,4 @@ opt.foldmethod = "expr"
 opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevelstart = 99
 
-opt.termguicolors = true -- 24-bit color, foot supports it
+opt.termguicolors = true -- 24-bit color, ghostty supports it

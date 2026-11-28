@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, settings, pkgs, ... }:
 
 {
   # the target writes only into programs.neovim, a wrapper unused here.
@@ -19,7 +19,7 @@
   # out-of-store symlink to the live repo, lua edits are instant, lazy writes lazy-lock.json back. neovim from packages.nix.
   xdg.configFile."nvim".source =
     config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/.config/nixos/configs/nvim";
+      "${settings.repoPath}/configs/nvim";
 
   # treesitter grammars and queries for neovim, both from one nvim-treesitter package.
   # mismatched sources let a query reference a node the parser lacks (the except* skew).

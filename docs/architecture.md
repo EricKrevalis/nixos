@@ -38,17 +38,17 @@ a misspelled toggle is a missing attribute, so it fails at eval, never silently.
 ```
 modules/            system side, one file per domain
   default.nix       entry, imports everything
-  boot/network/locale/desktop/audio/storage/fonts/stylix/packages/users/nix .nix
+  boot/network/locale/session/audio/storage/fonts/stylix/packages/users/nix .nix
   optional/         gaming.nix, nvidia.nix, work.nix, laptop.nix, llm.nix, recording.nix, guarded by their toggle
 home/               home manager side, one file per program
   default.nix       entry, imports everything
-  theme/shell/ssh/git/foot/fuzzel/sway/... .nix
+  theme/shell/ssh/git/ghostty/fuzzel/niri/ashell/... .nix
   optional/         gaming.nix, arkenfox.nix, guarded by their toggle
 ```
 
 the unit rule: home splits per program. one file answers "how is X configured".
 modules split per domain. system options rarely belong to one program, they only make sense together.
-the session launch is the example, it spans getty, sway, pam and portals in `desktop.nix`.
+the session launch is the example, it spans getty, niri, pam and portals in `session.nix`.
 
 host specific config (hardware, drive mounts, monitor layout) lives under `hosts/<host>/`, not in the modules.
 the modules stay portable across machines.

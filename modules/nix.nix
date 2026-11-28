@@ -1,4 +1,4 @@
-{ ... }:
+{ settings, ... }:
 
 {
   nix.settings = {
@@ -14,6 +14,13 @@
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 30d";
+  };
+
+  # nicer rebuilds behind nrs/nrb: build progress tree, package diff after the switch, sudo only to activate.
+  # NH_FLAKE for plain nh commands. cleanup stays with nix.gc above, nh's own clean is off.
+  programs.nh = {
+    enable = true;
+    flake = settings.repoPath;
   };
 
   # no channels, <nixpkgs> resolves through the flake.

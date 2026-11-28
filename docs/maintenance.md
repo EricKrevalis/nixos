@@ -4,14 +4,14 @@
 
 after any `nrs` or `nrb`:
 
-- sway started, waybar visible with clock and tray
-- `Mod+Enter` opens foot
+- niri started, ashell visible with clock and tray on every monitor
+- `Mod+Enter` opens ghostty
 - `Mod+d` opens fuzzel
-- audio: open wiremix, both devices visible, playback works
+- audio: ashell's audio menu shows both devices, playback works
 - neovim: open a .nix file, LSP attaches (`:LspInfo`), blink popup appears
 - firefox opens, arkenfox active (`about:config`, search `arkenfox`)
 - bluetooth connects to the speaker
-- screenshot: `Mod+Shift+s`, select a region, satty opens
+- screenshot: `Shift+Print`, select a region, satty opens
 - cliphist: `Mod+c` shows history
 - goxlr-utility daemon running (desktop): `systemctl --user status goxlr-utility`
 - gaming when relevant: steam opens, gamemode active under a game
@@ -39,9 +39,9 @@ watch after an update:
 
 - nvidia driver: `nvidiaPackages.latest` follows the latest branch on its own.
   stable is commented as a fallback right below the latest line in `modules/optional/nvidia.nix`.
-  check that file if sway breaks or the driver stops loading.
+  check that file if niri breaks or the driver stops loading.
 - desktop kernel: on LTS. a kernel bump can clash with the nvidia open modules.
-  if sway fails to start, check `journalctl -b` before blaming the driver.
+  if niri fails to start, check `journalctl -b` before blaming the driver.
 - surface kernel: linux-surface from nixos-hardware, no cache has it.
   when an update changes it, nrs compiles for about 2h, plugged in is best.
   `nixos-rebuild dry-build --flake ~/.config/nixos` lists what would compile before committing to it.
@@ -49,6 +49,18 @@ watch after an update:
   scan `nrs` output for deprecation warnings.
 - stylix: themes from the `gruvbox-material-dark-medium` bundle, an update can change how a themed app looks.
   `docs/colors.md` has what's live, what stays off stylix, and the old forest palette.
+- local patches: two in `modules/patches/`, each added with `overrideAttrs`.
+  once upstream ships the same change, the patch fails to apply and `nrs` stops with a build error on that package.
+  - `wlogout-hjkl.patch` (`home/wlogout.nix`): the power menu's keyboard handling and equal button widths (`gtk_grid_set_column_homogeneous`), own change, no upstream version.
+    keep it, redo it against the new source if a wlogout update breaks it.
+  - `ashell-niri-workspaces.patch` (`home/ashell.nix`), written for ashell 0.12.1 (2026-11-27), three parts:
+    - app icons keyed by workspace id instead of the position on the monitor (the first three hunks in niri.rs).
+      upstream fixed this on main after 0.12.1, the first release with it makes these hunks fail. delete them then.
+    - hiding niri's trailing empty workspace (the last niri.rs hunk): own change, not upstream.
+      keep it, redo it against the new `src/services/compositor/niri.rs` if it stops applying.
+    - pill style by focus instead of windows (2026-11-28, own change, keep it): focused workspace full color, shown on another
+      monitor ashell's dim shade, the rest a plain ring, app icons mark the ones with windows. one line in `src/modules/workspaces.rs`.
+    - `nrs` warns as soon as ashell is no longer 0.12.1. check ashell's changelog, update the patch, then set `patchedFor` in `home/ashell.nix` to the new version.
 
 sops-nix updates freely, no secrets defined.
 
@@ -59,7 +71,6 @@ after any update run the checks above.
 these are not pulled by `nix flake update`.
 
 - neovim plugins: `:Lazy update` inside nvim, writes `configs/nvim/lazy-lock.json`, a repo change to commit.
-- autotile deps: `cargo update` in `configs/autotile`, bumps `Cargo.lock`. rarely needed, minimal deps.
 - ublock filter lists: manual refresh from the ublock dashboard, not declarative.
 - firmware: `services.fwupd.enable` is false in `modules/storage.nix`.
   flip on, `nrs`, `fwupdmgr refresh && fwupdmgr update`, then flip off. the flash persists on the device.
@@ -75,8 +86,17 @@ these are not pulled by `nix flake update`.
 
 ## clearing old generations and garbage
 
-nix gc runs weekly, 30-day retention, set in `modules/nix.nix`.
-to run it now or go further:
+nix gc runs weekly, 30-day retention, set in `modules/nix.nix`. nh's own clean stays off so the two don't overlap.
+to run it now, nh is the easy way. keeps at least 5 generations plus everything from the last 7 days, shows the list and asks first:
+
+```
+nh clean all --keep 5 --keep-since 7d --ask
+```
+
+it also clears old gc roots (stray `result` links, `.direnv` caches), `--keep-one` keeps one per direnv project. `--dry` only prints.
+no sudo in front, nh asks for it itself.
+
+the plain nix commands, to go further:
 
 delete all old system generations and collect garbage:
 
@@ -155,7 +175,7 @@ anything here gets deleted by hand only, if at all.
 | path | from | status |
 |------|------|--------|
 | `/var/lib/private/ollama` | downloaded ollama models, `llm` off since 2026-11-26 | keep |
-| `/nix/var/nix/profiles/per-user/root/channels`, `channels-1-link` next to it, `~/.nix-defexpr` | the channel the installer set up, nixpkgs from 2026-07-05, holds 199 MB in the store | stale. channels off in `modules/nix.nix` since 2026-11-26, the option never deletes the links. after that nrs: `sudo rm /nix/var/nix/profiles/per-user/root/channels /nix/var/nix/profiles/per-user/root/channels-1-link` and `rm -r ~/.nix-defexpr`, the next gc frees the space |
+| `/nix/var/nix/profiles/per-user/root/channels`, `channels-1-link` next to it, `~/.nix-defexpr` | the channel the installer set up, nixpkgs from 2026-07-05, holds 199 MB in the store | stale. channels off in `modules/nix.nix` since 2026-11-26, the option never deletes the links. `~/.nix-defexpr` trashed 2026-11-28. still to run: `sudo rm /nix/var/nix/profiles/per-user/root/channels /nix/var/nix/profiles/per-user/root/channels-1-link`, the next gc frees the space |
 | `~/.config/google-chrome`, `~/.cache/google-chrome` | chrome, never in the config | stale, 61 MB |
 | `~/.config/mozilla/firefox/arkenfox-tinkered/search.json.mozlz4.backup` | home-manager's copy of the old firefox search settings | stale |
 | `~/.mozilla` | old firefox dir, the profile moved to `~/.config/mozilla` | stale, 12 KB |

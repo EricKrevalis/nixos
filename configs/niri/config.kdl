@@ -1,0 +1,207 @@
+// hand-written niri config, included by the generated ~/.config/niri/config.kdl.
+// colors, cursor, startup programs and per-host outputs come from home/niri.nix.
+// niri reloads on save, `niri validate` checks the whole config.
+
+input {
+    keyboard {
+        repeat-delay 200
+        repeat-rate 60
+    }
+    // hover focuses only windows already fully on screen, the strip never slides from a hover.
+    focus-follows-mouse max-scroll-amount="0%"
+    // pointer moves into the window focused by keyboard, so a mouse nudge doesn't pull focus back.
+    warp-mouse-to-focus
+}
+
+// no overview from the screen corner, the bar buttons and Mod+O open it.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// asks apps to skip their own title bars.
+prefer-no-csd
+
+// built-in screenshot ui saves here and copies to the clipboard.
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// middle-click primary selection off.
+clipboard {
+    disable-primary
+}
+
+layout {
+    gaps 0
+    center-focused-column "never"
+    // a lone column sits in the middle of the workspace.
+    always-center-single-column
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+    // no ring, the border marks focus instead.
+    focus-ring {
+        off
+    }
+    // 1 px frame on every window, focused one in the accent color. colors from stylix in home/niri.nix.
+    border {
+        on
+        width 1
+    }
+}
+
+// annotation editor floats at its own size.
+window-rule {
+    match app-id="satty"
+    open-floating true
+}
+
+window-rule {
+    match app-id="firefox$" title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// file manager floats over other windows for drag and drop.
+window-rule {
+    match app-id="^thunar$"
+    open-floating true
+    default-column-width { fixed 1200; }
+    default-window-height { fixed 750; }
+}
+
+// proton games through xwayland-satellite, app-id is the x11 class steam_app_<id>.
+window-rule {
+    match app-id="^steam_app_"
+    open-fullscreen true
+}
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    Mod+Return hotkey-overlay-title="terminal" { spawn "ghostty" "+new-window"; }
+    Mod+D hotkey-overlay-title="launcher" { spawn "fuzzel"; }
+    Mod+Shift+E hotkey-overlay-title="power menu" { spawn "powermenu"; }
+    Mod+C hotkey-overlay-title="clipboard history" { spawn "sh" "-c" "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+
+    Mod+Shift+Q repeat=false { close-window; }
+    Mod+O repeat=false { toggle-overview; }
+
+    // focus, hjkl and arrows. left/right past the last column moves to the next monitor,
+    // up/down past the last window to the next workspace.
+    Mod+H     { focus-column-or-monitor-left; }
+    Mod+L     { focus-column-or-monitor-right; }
+    Mod+J     { focus-window-or-workspace-down; }
+    Mod+K     { focus-window-or-workspace-up; }
+    Mod+Left  { focus-column-or-monitor-left; }
+    Mod+Right { focus-column-or-monitor-right; }
+    Mod+Down  { focus-window-or-workspace-down; }
+    Mod+Up    { focus-window-or-workspace-up; }
+
+    // left/right past the last column moves it onto the next monitor's active workspace.
+    Mod+Shift+H     { move-column-left-or-to-monitor-left; }
+    Mod+Shift+L     { move-column-right-or-to-monitor-right; }
+    Mod+Shift+J     { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K     { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
+    Mod+Shift+Down  { move-window-down-or-to-workspace-down; }
+    Mod+Shift+Up    { move-window-up-or-to-workspace-up; }
+
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+
+    // monitors
+    Mod+Ctrl+H           { focus-monitor-left; }
+    Mod+Ctrl+L           { focus-monitor-right; }
+    Mod+Ctrl+Left        { focus-monitor-left; }
+    Mod+Ctrl+Right       { focus-monitor-right; }
+    Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+
+    // named workspaces 1 to 10, declared from the per-host map in home/niri.nix.
+    // quoted means by name and focus follows to its monitor, a bare number is the position on the focused monitor.
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    Mod+9 { focus-workspace "9"; }
+    Mod+0 { focus-workspace "10"; }
+    Mod+Shift+1 { move-column-to-workspace "1"; }
+    Mod+Shift+2 { move-column-to-workspace "2"; }
+    Mod+Shift+3 { move-column-to-workspace "3"; }
+    Mod+Shift+4 { move-column-to-workspace "4"; }
+    Mod+Shift+5 { move-column-to-workspace "5"; }
+    Mod+Shift+6 { move-column-to-workspace "6"; }
+    Mod+Shift+7 { move-column-to-workspace "7"; }
+    Mod+Shift+8 { move-column-to-workspace "8"; }
+    Mod+Shift+9 { move-column-to-workspace "9"; }
+    Mod+Shift+0 { move-column-to-workspace "10"; }
+    Mod+Page_Down       { focus-workspace-down; }
+    Mod+Page_Up         { focus-workspace-up; }
+    Mod+Shift+Page_Down { move-column-to-workspace-down; }
+    Mod+Shift+Page_Up   { move-column-to-workspace-up; }
+
+    // mouse wheel, plain scroll switches workspace, shift scroll moves along the columns.
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp   { focus-column-left; }
+    Mod+WheelScrollRight      { focus-column-right; }
+    Mod+WheelScrollLeft       { focus-column-left; }
+
+    // columns: pull a neighbour in or push a window out, stacked windows share one column.
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma        { consume-window-into-column; }
+    Mod+Period       { expel-window-from-column; }
+    Mod+W            { toggle-column-tabbed-display; }
+
+    // sizing: R cycles the preset widths, F full width with gaps, M full width to the screen edges, shift F real fullscreen.
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+F       { maximize-column; }
+    Mod+M       { maximize-window-to-edges; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // floating: V toggles the window, shift V moves focus between floating and tiled.
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    // screenshots. built-in ui: drag or arrow keys, space or enter confirms, p toggles the pointer.
+    Print      { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print  { screenshot-window; }
+    // region into satty for annotation.
+    Shift+Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | satty --filename -"; }
+
+    // media and volume, also on the lock screen.
+    XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPause       allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioStop        allow-when-locked=true { spawn "playerctl" "stop"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+
+    // apps that grab the keyboard (vms, remote desktop) can be overridden.
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+P { power-off-monitors; }
+
+    // ends the session, tty1 autologin then launches niri again.
+    Ctrl+Alt+Delete { quit; }
+}
