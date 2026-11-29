@@ -16,6 +16,7 @@
     ./ashell.nix # bar and notifications
     ./swaylock.nix # screen lock
     ./sunsetr.nix # night light
+    ./login-watch.nix # notification on every remote login
     ./firefox.nix # default browser
     ./zathura.nix # pdf and epub reader
     ./mpv.nix # media player

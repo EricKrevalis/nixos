@@ -1,7 +1,7 @@
-# ctrl+b shift+q popup: lists what a server stop would lose, then asks.
+# ctrl+b shift+q popup: lists what a restart would lose, then asks.
 # unsaved buffers in every nvim, agents still working, programs running in panes.
-# keys: hjkl or arrows move, enter picks the highlighted one, q or esc stay.
-# QUIT_SAVE: path of quit-save.lua, set by home/herdr.nix
+# keys: hjkl or arrows move, enter picks the highlighted one, q or esc cancel.
+# QUIT_SAVE: path of quit-save.lua, RESTART: the restart command, both set by home/herdr.nix
 h="${HERDR_BIN_PATH:-herdr}"
 run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
@@ -75,24 +75,30 @@ for p in $(jq -r '.result.panes[].pane_id' <<<"$panes"); do
   done < <(jq -r '.foreground_processes[] | "\(.pid) \(.name)"' <<<"$info")
 done
 
-report="quit herdr?"$'\n'"all panes close. layout, folders and agent"$'\n'"conversations come back on the next start."$'\n'"hjkl move, enter picks, q or esc stays."
+# one sentence per line, 40 characters at most, the popup is about 44 columns wide on the phone
+report="restart herdr?"$'\n\n'"all panes close and herdr starts again."$'\n'"workspaces and claude chats come back."$'\n'"afterwards, type herdr to get back in."
 list() { local t="$1"; shift; [ $# -gt 0 ] && report+=$'\n\n'"$t"$'\n'"$(printf '  %s\n' "$@")"; return 0; }
-list "waiting at a prompt, answer it first, unsaved files unknown:" "${stuck[@]}"
-list "unsaved:" "${unsaved[@]}"
+list "waiting for your answer, check first:" "${stuck[@]}"
+list "unsaved changes:" "${unsaved[@]}"
 list "agents still working:" "${working[@]}"
-list "running, will be stopped:" "${running[@]}"
+list "these programs will stop:" "${running[@]}"
+report+=$'\n\n'"j/k to move, enter to pick, q to cancel."
 
 if [ ${#unsaved[@]} -gt 0 ]; then
-  opts=("stay" "save all and quit" "quit without saving")
+  opts=("cancel" "save all and restart" "restart without saving")
 else
-  opts=("stay" "quit")
+  opts=("cancel" "restart")
 fi
+
+# runs outside herdr through systemd-run, the server stop also ends this popup.
+# the service brings the server back with the desktop session's environment
+restart() { systemd-run --user --collect --quiet --unit=herdr-restart "$RESTART"; }
 
 choice="$(printf '%s\n' "${opts[@]}" | fzf --no-input --height=100% --border=none --layout=reverse --no-info --header="$report" \
   --header-first --pointer='>' --bind 'j:down,k:up,l:down,h:up,q:abort')" || exit 0
 
 case "$choice" in
-  "save all and quit")
+  "save all and restart")
     # quit-save.lua: "check" finds files changed on disk, "save" saves the rest and
     # answers with what it could not save
     lua() { nv 3 --server "$1" --remote-expr "luaeval('dofile(\"$QUIT_SAVE\")(_A)', '$2')"; }
@@ -107,9 +113,9 @@ case "$choice" in
       fi
     done
     if [ ${#left[@]} -gt 0 ]; then
-      printf 'not saved, herdr stays open:\n'; printf '  %s\n' "${left[@]}"
-      printf '\neverything else is saved. any key closes this.'; read -rsn1; exit 0
+      printf "couldn't save these, herdr stays open:\n"; printf '  %s\n' "${left[@]}"
+      printf '\neverything else is saved.\npress any key to close.'; read -rsn1; exit 0
     fi
-    close_nvims; "$h" server stop ;;
-  quit | "quit without saving") close_nvims; "$h" server stop ;;
+    close_nvims; restart ;;
+  restart | "restart without saving") close_nvims; restart ;;
 esac

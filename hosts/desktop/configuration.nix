@@ -1,8 +1,13 @@
-{ ... }:
+{ settings, ... }:
 
 {
   imports = [
     ./hardware-configuration.nix
+  ];
+
+  # phone ssh, see docs/phone.md. only from the phone's tailnet addresses, terminal only, no forwarding.
+  users.users.${settings.username}.openssh.authorizedKeys.keys = [
+    ''restrict,pty,from="100.113.174.124,fd7a:115c:a1e0::fb36:ae7d" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAU1V8/UpjRQklJgCynzANaUcRPHpRpRMDL7hNp8XhaL iphone-webssh''
   ];
 
   # services.printing.enable = true; # no printer on this machine, uncomment to add one

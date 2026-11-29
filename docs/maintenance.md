@@ -175,7 +175,7 @@ anything here gets deleted by hand only, if at all.
 | path | from | status |
 |------|------|--------|
 | `/var/lib/private/ollama` | downloaded ollama models, `llm` off since 2026-11-26 | keep |
-| `/nix/var/nix/profiles/per-user/root/channels`, `channels-1-link` next to it, `~/.nix-defexpr` | the channel the installer set up, nixpkgs from 2026-07-05, holds 199 MB in the store | stale. channels off in `modules/nix.nix` since 2026-11-26, the option never deletes the links. `~/.nix-defexpr` trashed 2026-11-28. still to run: `sudo rm /nix/var/nix/profiles/per-user/root/channels /nix/var/nix/profiles/per-user/root/channels-1-link`, the next gc frees the space |
+| `/nix/var/nix/profiles/per-user/root/channels`, `channels-1-link` next to it, `~/.nix-defexpr` | the channel the installer set up, nixpkgs from 2026-07-05, holds 199 MB in the store | stale. channels off in `modules/nix.nix` since 2026-11-26, the option never deletes the links. `~/.nix-defexpr` trashed 2026-11-28. links removed on desktop and surface 2026-11-29, gc freed the space. on a new install: `sudo rm /nix/var/nix/profiles/per-user/root/channels /nix/var/nix/profiles/per-user/root/channels-1-link` |
 | `~/.config/google-chrome`, `~/.cache/google-chrome` | chrome, never in the config | stale, 61 MB |
 | `~/.config/mozilla/firefox/arkenfox-tinkered/search.json.mozlz4.backup` | home-manager's copy of the old firefox search settings | stale |
 | `~/.mozilla` | old firefox dir, the profile moved to `~/.config/mozilla` | stale, 12 KB |

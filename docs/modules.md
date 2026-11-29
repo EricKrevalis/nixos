@@ -6,7 +6,7 @@ what each file holds and where new things go.
 ## modules/ (system side, one file per domain, all always on)
 
 - `boot.nix`: systemd-boot.
-- `network.nix`: hostname, NetworkManager, openssh (key generation only, firewall closed).
+- `network.nix`: hostname, NetworkManager, openssh (keys only, user eric only, closed on the lan, reachable over tailscale). phone access in `docs/phone.md`.
 - `locale.nix`: timezone plus the en_US/en_DK/en_IE locale split.
 - `session.nix`: the session. tty autologin, niri launch via `loginShellInit` (`niri-session`), the niri module (its portals: gnome for screen capture, gtk for the rest), xwayland-satellite, hardware.graphics, soteria polkit agent, swaylock pam, speech-dispatcher off. also declares the launch hook (`host.sessionPreExec`) the nvidia module fills.
 - `audio.nix`: pipewire stack, bluetooth.
@@ -21,7 +21,7 @@ what each file holds and where new things go.
 
 - `gaming.nix` (`gaming`): steam + GE-Proton, gamescope, gamemode, vesktop, 32-bit GL, vm.max_map_count bump.
 - `nvidia.nix` (`nvidia`): proprietary driver, modesetting, open kernel modules, the gbm/glx env vars fed through the launch hook, the vram profile that stops niri pooling freed memory.
-- `work.nix` (`work`): eduvpn client, teams, the vpn network tweaks.
+- `work.nix` (`work`): eduvpn client, teams, the vpn network tweaks, tailscale (jupyter clusters, the phone's ssh, see `docs/phone.md`).
 - `laptop.nix` (`laptop`): brightnessctl for backlight control, upower for the battery in ashell.
 - `llm.nix` (`llm`): ollama. nvidia hosts get the gpu server plus the cuda cache, everything else only the client, for a server on another machine.
 - `recording.nix` (`recording`): obs studio, virtual camera off.
@@ -36,6 +36,7 @@ the exceptions that bundle a bit more:
 - `mime.nix`: default apps plus the iso-mount helper.
 - `niri.nix`: generates `~/.config/niri/config.kdl`. includes the hand-written `configs/niri/config.kdl`, adds the named workspaces, stylix border colors, cursor, startup programs, then the host's `host.niriConfig`. declares `host.persistentWorkspaces`, the workspace map a host fills in its `home.nix` next to the monitor layout.
 - `ashell.nix`: the bar and notification daemon, patched (`modules/patches/ashell-niri-workspaces.patch`, see `docs/maintenance.md`). config built from `configs/ashell/config.toml` plus the stylix colors (ashell has no include), changes need nrs. workspace pills base0A on every monitor, background base00 at 60% brightness so the bar sits darker than the windows.
+- `login-watch.nix`: a notification for every remote login, from logind's session signals.
 - `nvim.nix`: the editor tooling (grammars, lsp servers, formatters), the lua config is an out-of-store symlink to `configs/nvim`.
 
 ## home/optional/ (toggled)

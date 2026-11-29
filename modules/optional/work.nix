@@ -15,7 +15,9 @@ lib.mkIf settings.work {
   };
 
   # tailscale for direct access to jupyter clusters, instead of going through jupyterlab in the browser.
+  # also the only way in for the phone's ssh, see docs/phone.md.
   services.tailscale.enable = true;
+  # no effect while tailscale runs its own iptables chain, it accepts tailscale0 before nixos-fw (docs/phone.md, firewall)
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
   # strict reverse path filtering drops eduvpn's wireguard return traffic, loosen it.

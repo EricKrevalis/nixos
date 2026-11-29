@@ -27,8 +27,22 @@ let
   project = script "project" [ pkgs.herdr pkgs.jq pkgs.zoxide ] "";
   spawn = script "spawn" [ pkgs.herdr pkgs.jq ] "";
   newproject = script "newproject" [ pkgs.yazi project ] "";
-  quit = script "quit" [ pkgs.herdr pkgs.jq pkgs.fzf pkgs.neovim pkgs.procps pkgs.coreutils ]
-    "QUIT_SAVE=${../configs/herdr/quit-save.lua}\n";
+  # stops the server, then starts it again as the service. the popup runs it outside herdr.
+  restart = pkgs.writeShellApplication {
+    name = "herdr-restart";
+    runtimeInputs = [ pkgs.herdr pkgs.systemd pkgs.coreutils ];
+    text = ''
+      herdr server stop || true
+      # waits for the old server to exit, 5s at most, else the service's check sees it and skips the start
+      for _ in $(seq 50); do
+        case "$(herdr status server)" in *"status: running"*) sleep 0.1 ;; *) break ;; esac
+      done
+      systemctl --user start herdr-server
+    '';
+  };
+
+  quit = script "quit" [ pkgs.herdr pkgs.jq pkgs.fzf pkgs.neovim pkgs.procps pkgs.coreutils pkgs.systemd ]
+    "QUIT_SAVE=${../configs/herdr/quit-save.lua}\nRESTART=${lib.getExe restart}\n";
 
   key = key: command: description: { inherit key command description; type = "shell"; };
   popup = key: command: description:
@@ -65,11 +79,33 @@ in
           (popup "prefix+d" (lib.getExe newproject) "new project from yazi")
           (popup "prefix+f" ''cd "''${HERDR_ACTIVE_PANE_CWD:-$HOME}" && exec "''${SHELL:-sh}"'' "floating shell")
           # lists unsaved nvim files, working claudes, running programs, then asks
-          (popup "prefix+shift+q" (lib.getExe quit) "quit herdr, checks for unsaved work first"
+          (popup "prefix+shift+q" (lib.getExe quit) "restart herdr, checks for unsaved work first"
             // { width = "70%"; height = "60%"; })
         ];
       };
     };
+  };
+
+  # the server as a user service with the desktop session, so its panes carry the desktop's display,
+  # clipboard and niri socket even when the phone attaches first (docs/phone.md).
+  # skipped when a herdr window already started a server, e.g. one opened after `systemctl --user stop herdr-server`.
+  # no PartOf on graphical-session.target, running agents outlive a niri restart.
+  # no restart on switch, that would stop every agent. a new herdr binary waits for the next restart
+  # from the popup, `herdr status` shows server_binary_stale until then.
+  systemd.user.services.herdr-server = {
+    Unit = {
+      Description = "herdr server";
+      After = [ "graphical-session.target" ];
+      X-RestartIfChanged = false;
+    };
+    Service = {
+      ExecCondition = toString (pkgs.writeShellScript "herdr-no-server" ''
+        ! ${lib.getExe pkgs.herdr} status server | ${lib.getExe pkgs.gnugrep} -q 'status: running'
+      '');
+      ExecStart = "${lib.getExe pkgs.herdr} server";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   home.packages = [ project ];
