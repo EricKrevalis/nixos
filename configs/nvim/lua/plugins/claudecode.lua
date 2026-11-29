@@ -1,8 +1,8 @@
 -- claude code talks to this nvim: open file and selection, file adds, diffs to accept or reject here.
--- claude runs in its own herdr pane, `/ide` in claude connects to it.
+-- claude runs in its own herdr pane and connects on its own (home/claude.nix).
 return {
   "coder/claudecode.nvim",
-  lazy = false, -- its server starts with nvim, so /ide finds it right away
+  lazy = false, -- its server starts with nvim, ready when claude starts
   opts = {
     terminal = { provider = "none" }, -- no claude terminal inside nvim
   },

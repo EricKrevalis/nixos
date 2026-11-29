@@ -39,8 +39,7 @@ revive() {
 }
 
 # a fresh claude into the main claude pane when it sits at its bare shell. herdr forgets the
-# conversation id once claude exits, and --continue takes the newest one in the dir, often
-# another pane's. old conversations: /resume inside claude
+# conversation id once claude exits. old conversations: /resume inside claude
 revive_claude() {
   if idle "$1"; then h pane run "$1" claude >/dev/null; fi
 }
@@ -138,8 +137,8 @@ if [ -n "$ws" ]; then
       sh="$(h pane split "$e" --direction down --ratio 0.75 --cwd "$dir" --no-focus | jq -r .result.pane.pane_id)"
       h pane rename "$sh" shell >/dev/null
     fi
-    # after a restore the loop above already typed nvim there. a second copy waits unread
-    # behind the first, passes idle, and lands in the new nvim as tree keys (renamed .git once)
+    # after a restore the loop above already typed nvim there, a second copy would land
+    # in the new nvim as keystrokes
     if [ "$restored" = 0 ]; then revive "$e"; fi
   fi
   focus_editor "$e"

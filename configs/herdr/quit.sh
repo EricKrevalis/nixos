@@ -1,5 +1,5 @@
 # ctrl+b shift+q popup: lists what a server stop would lose, then asks.
-# unsaved buffers in every nvim, claudes still working, programs running in panes.
+# unsaved buffers in every nvim, agents still working, programs running in panes.
 # keys: hjkl or arrows move, enter picks the highlighted one, q or esc stay.
 # QUIT_SAVE: path of quit-save.lua, set by home/herdr.nix
 h="${HERDR_BIN_PATH:-herdr}"
@@ -8,8 +8,8 @@ run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 panes="$("$h" pane list)"
 spaces="$("$h" workspace list)"
 
-# nvim as a pure remote client: no config, no screen, no input. in a terminal it would
-# print its terminal setup codes, they ended up in the answers
+# nvim as a pure remote client: no config, no screen, no input.
+# in a terminal it prints setup codes into the answers
 nv() { local t="$1"; shift; timeout "$t" nvim --clean --headless "$@" </dev/null; }
 
 # "workspace label" for a pane id
@@ -75,11 +75,11 @@ for p in $(jq -r '.result.panes[].pane_id' <<<"$panes"); do
   done < <(jq -r '.foreground_processes[] | "\(.pid) \(.name)"' <<<"$info")
 done
 
-report="quit herdr?"$'\n'"all panes close. layout, folders and claude"$'\n'"conversations come back on the next start."$'\n'"hjkl move, enter picks, q or esc stays."
+report="quit herdr?"$'\n'"all panes close. layout, folders and agent"$'\n'"conversations come back on the next start."$'\n'"hjkl move, enter picks, q or esc stays."
 list() { local t="$1"; shift; [ $# -gt 0 ] && report+=$'\n\n'"$t"$'\n'"$(printf '  %s\n' "$@")"; return 0; }
 list "waiting at a prompt, answer it first, unsaved files unknown:" "${stuck[@]}"
 list "unsaved:" "${unsaved[@]}"
-list "claude still working:" "${working[@]}"
+list "agents still working:" "${working[@]}"
 list "running, will be stopped:" "${running[@]}"
 
 if [ ${#unsaved[@]} -gt 0 ]; then

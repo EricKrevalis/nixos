@@ -2,7 +2,7 @@
 --   "check": looks for files changed on disk since nvim read them. checktime from a script
 --            only runs once the call returns, so the answer is collected by the second call
 --   "save":  saves every modified file buffer, returns what stayed unsaved, one "file (reason)" per line
--- a file changed on disk too (claude?) stays unsaved, a write would overwrite that change.
+-- a file also changed on disk, by an agent for example, stays unsaved, a write would overwrite that change.
 -- the FileChangedShell handler stops nvim's own y/n prompt for those.
 return function(phase)
   local st = _G.__quit_save or {}

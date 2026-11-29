@@ -9,7 +9,7 @@ return {
     view = { side = "left", width = 32 },
     update_focused_file = { enable = true }, -- tree jumps to the open file
     filters = { dotfiles = false, git_ignored = false },
-    filesystem_watchers = { enable = true }, -- files claude creates show up on their own
+    filesystem_watchers = { enable = true }, -- files an agent creates show up on their own
     on_attach = function(bufnr)
       local api = require("nvim-tree.api")
       api.config.mappings.default_on_attach(bufnr)
