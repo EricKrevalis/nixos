@@ -5,8 +5,9 @@ let
 in
 {
   # night light, fades by the sun's height over the coordinates in ~/.config/sunsetr/geo.toml.
-  # geo.toml stays out of the repo, it holds a location. without it sunsetr guesses from the timezone.
+  # geo.toml stays out of the repo, it holds a location. without it sunsetr exits with no coordinates.
   # `sunsetr geo` writes into geo.toml only when the file exists, sunsetr.toml here is read-only.
+  # new machine: `touch ~/.config/sunsetr/geo.toml`, then `sunsetr geo`.
   # geo mode has no time offset. moving the longitude shifts the whole schedule, 15 degrees west is one hour later.
   xdg.configFile."sunsetr/sunsetr.toml".text = ''
     backend = "auto"

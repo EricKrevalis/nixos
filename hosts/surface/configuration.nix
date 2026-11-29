@@ -1,7 +1,10 @@
-{ ... }:
+{ lib, ... }:
 
 {
   imports = [ ./hardware-configuration.nix ];
+
+  # the generated 0022 masks leave /boot and the random seed world readable, bootctl warns on every boot.
+  fileSystems."/boot".options = lib.mkForce [ "fmask=0077" "dmask=0077" ];
 
   # longterm is the lts line, stable follows the newest kernel.
   hardware.microsoft-surface.kernelVersion = "longterm";
