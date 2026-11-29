@@ -10,6 +10,9 @@ return {
     },
     keymaps = {
       ["q"] = "actions.close", -- quit oil back to the previous buffer
+      ["<C-h>"] = false, -- default split, would block ctrl+h navigation
+      ["<C-l>"] = false, -- default refresh, would block ctrl+l navigation
+      ["R"] = "actions.refresh", -- refresh moved here, also drops unsaved edits
     },
   },
   keys = {

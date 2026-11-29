@@ -27,6 +27,8 @@
     ./zed.nix # gui editor, vim mode, lsp servers from nvim.nix
     ./jupyter.nix # notebooks
     ./yazi.nix # terminal file navigator, quitting y cds the shell there
+    ./herdr.nix # terminal multiplexer, project workspaces, ctrl+hjkl across nvim and panes
+    ./claude.nix # claude code settings, herdr skill and hook
     ./btop.nix # resource monitor config, package stays system-side
     ./bat.nix # cat with syntax highlighting
     ./nix-index.nix # package hint for unknown commands, comma

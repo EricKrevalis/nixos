@@ -4,6 +4,7 @@
     enable = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    defaultKeymap = "viins"; # vi mode, each prompt starts in insert
     # rebuild shortcuts through nh (modules/nix.nix). flake path spelled out, windows of the running ghostty
     # don't see NH_FLAKE until the next login. no #attr, nh builds nixosConfigurations.<hostname>.
     shellAliases = {
@@ -13,8 +14,13 @@
     initContent = lib.mkMerge [
       ''
         export PATH="$HOME/.local/bin:$PATH"
-        # zsh auto-selects vi keymaps when EDITOR/VISUAL contains "vi", and "nvim" matches. force emacs.
-        bindkey -e
+        # esc switches to normal mode after 10 ms instead of 400
+        KEYTIMEOUT=1
+        # plain insert mode stops these at the spot of the last esc, the emacs versions don't
+        bindkey -M viins '^?' backward-delete-char
+        bindkey -M viins '^H' backward-delete-char
+        bindkey -M viins '^W' backward-kill-word
+        bindkey -M viins '^U' backward-kill-line
 
         # copies flake.nix and .envrc from the devshell template into the current dir.
         # turns direnv on for it.
@@ -44,6 +50,7 @@
         character = {
           success_symbol = "[»](green)";
           error_symbol = "[»](red)";
+          vimcmd_symbol = "[«](yellow)"; # zsh normal mode
         };
         # symbols inherit their module's style, and bold smears them.
         # drop bold from every module shown, colors are the starship defaults minus the weight.
