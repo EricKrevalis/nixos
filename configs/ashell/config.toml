@@ -67,6 +67,7 @@ spacing = "md"
 spacing = "md"
 
 # launcher group on the left.
+# files and search spawned by niri in their own scope, outside the ashell service, so a bar restart leaves their windows open.
 [[CustomModule]]
 name = "Power"
 icon = "󰐥"
@@ -75,7 +76,7 @@ command = "powermenu"
 [[CustomModule]]
 name = "Files"
 icon = "󰉋"
-command = "thunar"
+command = "niri msg action spawn -- thunar"
 
 [[CustomModule]]
 name = "Terminal"
@@ -85,7 +86,7 @@ command = "ghostty +new-window"
 [[CustomModule]]
 name = "Search"
 icon = "󰍉"
-command = "fuzzel"
+command = "niri msg action spawn -- fuzzel"
 
 # niri overview, same as Mod+O.
 [[CustomModule]]

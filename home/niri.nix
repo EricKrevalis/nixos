@@ -47,8 +47,6 @@ in
           xcursor-size ${toString cursor.size}
       }
 
-      // software drawing, the default vulkan path wakes ~300 times a second on nvidia.
-      spawn-at-startup "sh" "-c" "ICED_BACKEND=tiny-skia exec ashell"
       // wallpaper file stays out of the repo (licensing), the glob takes any png/jpg/jpeg.
       spawn-at-startup "sh" "-c" "swaybg -m fill -i \"$(ls ${config.home.homeDirectory}/Pictures/wallpaper.* 2>/dev/null | head -n1)\""
       // clipboard history, skips file manager copies (they land as a useless path/uri).

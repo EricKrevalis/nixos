@@ -17,6 +17,8 @@ in
       # no auto copy of a selection, no middle-click paste.
       copy-on-select = false;
       middle-click-action = "ignore";
+      # ctrl+enter goes to the program, fullscreen is niri's Mod+Shift+F.
+      keybind = [ "ctrl+enter=unbind" ];
     };
   };
 

@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 
-# ashell, the bar and notification daemon, started from home/niri.nix.
+# ashell, the bar and notification daemon, a user service restarted on failure.
 let
   colors = config.lib.stylix.colors;
   c = colors.withHashtag;
@@ -41,8 +41,21 @@ let
   };
 in
 {
-  home.packages = [ ashell ];
+  # colors set by hand in ashellConfig, stylix's target would force a blue primary, its own workspace colors and opacity.
+  stylix.targets.ashell.enable = false;
 
-  xdg.configFile."ashell/config.toml".source =
-    (pkgs.formats.toml { }).generate "ashell-config.toml" ashellConfig;
+  # writes ~/.config/ashell/config.toml. the service starts with graphical-session.target, Restart=on-failure.
+  programs.ashell = {
+    enable = true;
+    package = ashell;
+    settings = ashellConfig;
+    systemd.enable = true;
+  };
+
+  systemd.user.services.ashell = {
+    # stops with the niri session.
+    Unit.PartOf = [ "graphical-session.target" ];
+    # software drawing, the default vulkan path wakes ~300 times a second on nvidia.
+    Service.Environment = [ "ICED_BACKEND=tiny-skia" ];
+  };
 }

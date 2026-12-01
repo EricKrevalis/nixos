@@ -4,6 +4,10 @@
 
 input {
     keyboard {
+        // eurkey: us symbols, european letters on altgr (ä ö ü on a o u, ß on s).
+        xkb {
+            layout "eu"
+        }
         repeat-delay 200
         repeat-rate 60
     }
