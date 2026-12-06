@@ -2,7 +2,7 @@
 return {
   "nvim-tree/nvim-tree.lua",
   dependencies = { "nvim-tree/nvim-web-devicons" },
-  lazy = false, -- `nvim +NvimTreeOpen` from herdr's project command needs it at startup
+  lazy = false, -- `nvim +NvimTreeOpen` from the project command needs it at startup
   opts = {
     hijack_netrw = false, -- dirs stay oil's
     disable_netrw = false,

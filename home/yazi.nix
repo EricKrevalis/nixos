@@ -8,8 +8,8 @@
     # gw jumps straight to the work drive, alongside the stock gh/gc/gd goto binds.
     keymap.mgr.prepend_keymap = [
       { on = [ "g" "w" ]; run = "cd /run/media/eric/work"; desc = "cd to the work drive"; }
-      # W: herdr workspace for this folder (project, home/herdr.nix). outside herdr it attaches, ctrl+b q comes back
-      { on = "W"; run = "shell 'project' --block"; desc = "herdr workspace for this folder"; }
+      # W: tmux project for this folder (project, home/tmux.nix). outside tmux it attaches, ctrl+b d comes back
+      { on = "W"; run = "shell 'project' --block"; desc = "tmux project for this folder"; }
     ];
   };
 

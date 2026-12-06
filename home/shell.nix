@@ -10,7 +10,7 @@
     shellAliases = {
       nrs = "nh os switch ${settings.repoPath}";
       nrb = "nh os boot ${settings.repoPath}";
-      # nvim with the tree, the editor pane command of configs/herdr/project.sh.
+      # nvim with the tree, the editor pane command of configs/tmux/project.sh.
       # shadows neovim-remote's nvr, not installed here.
       nvr = "nvim +NvimTreeOpen";
     };

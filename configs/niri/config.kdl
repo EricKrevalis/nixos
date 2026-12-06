@@ -8,8 +8,10 @@ input {
         xkb {
             layout "eu"
         }
-        repeat-delay 200
-        repeat-rate 60
+        repeat-delay 500
+        repeat-rate 30
+        // repeat-delay 200
+        // repeat-rate 60
     }
     // hover focuses only windows already fully on screen, the strip never slides from a hover.
     focus-follows-mouse max-scroll-amount="0%"

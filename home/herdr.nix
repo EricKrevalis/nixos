@@ -105,10 +105,8 @@ in
       ExecStart = "${lib.getExe pkgs.herdr} server";
       Restart = "on-failure";
     };
-    Install.WantedBy = [ "graphical-session.target" ];
+    # not started at login, tmux runs the projects (home/tmux.nix). by hand: systemctl --user start herdr-server
   };
-
-  home.packages = [ project ];
 
   # nvim half of the navigation, loaded by path like mkdp in nvim.nix
   xdg.dataFile."nvim/herdr-navigation".source = navigation;
