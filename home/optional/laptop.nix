@@ -8,10 +8,15 @@ in
 # laptop-specific keybinds and tooling, enabled by the laptop toggle in flake.nix.
 lib.mkIf settings.laptop {
   # brightness keys, a second binds block merges with the one in configs/niri/config.kdl.
+  # niri leaves the power key alone, logind ignores it (modules/optional/laptop.nix).
   host.niriConfig = ''
     binds {
         XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
         XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    }
+
+    input {
+        disable-power-key-handling
     }
   '';
 
