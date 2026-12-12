@@ -16,7 +16,19 @@
     "z /sys/firmware/acpi/platform_profile 0664 root users - -"
   ];
 
+  # the power key only wakes, sleep goes through the lid or the power menu.
+  # a sleep right after a wake hangs in the surface touch driver, the screen freezes (linux-surface/linux-surface#2299).
+  services.logind.settings.Login.HandlePowerKey = "ignore";
+
   # TLP not enabled: known to cause problems on Surface hardware unless hand-tuned.
+
+  # worn battery, it dies at a reported 10% even at idle. two full drains showed it, 2026-12.
+  # save to disk at 15%, upower wants both warning levels above that.
+  services.upower = {
+    percentageAction = 15;
+    percentageCritical = 20;
+    percentageLow = 25;
+  };
 
   system.stateVersion = "26.05";
 }
