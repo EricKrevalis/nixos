@@ -6,7 +6,7 @@ after any `nrs` or `nrb`:
 
 - niri started, ashell visible with clock and tray on every monitor
 - `Mod+Enter` opens ghostty
-- `Mod+d` opens fuzzel
+- `Mod+t` opens fuzzel
 - audio: ashell's audio menu shows both devices, playback works
 - neovim: open a .nix file, LSP attaches (`:LspInfo`), blink popup appears
 - firefox opens, arkenfox active (`about:config`, search `arkenfox`)

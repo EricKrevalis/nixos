@@ -29,8 +29,7 @@
     ./jupyter.nix # notebooks
     ./yazi.nix # terminal file navigator, quitting y cds the shell there
     ./tmux.nix # terminal multiplexer, project sessions, ctrl+hjkl across nvim and panes
-    ./herdr.nix # terminal multiplexer, not started at login, tmux runs the projects
-    ./claude.nix # claude code settings, herdr skill and hook
+    ./claude.nix # claude code settings
     ./btop.nix # resource monitor config, package stays system-side
     ./bat.nix # cat with syntax highlighting
     ./nix-index.nix # package hint for unknown commands, comma

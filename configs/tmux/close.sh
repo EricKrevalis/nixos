@@ -1,10 +1,24 @@
-# prefix Q popup: closes this project after a check.
-# lists unsaved nvim files, a claude still working and programs running in its panes, then asks.
-# keys: hjkl or arrows move, enter picks the highlighted one, q or esc cancel.
+# prefix x, X, Q and R popups and x in the picker (tx.sh): closes a pane, a tab, a project, or restarts
+# tmux, after a check. lists unsaved nvim files, a claude still working and programs running in
+# what stops, then asks. keys: hjkl or arrows move, enter picks the highlighted one, q or esc cancel.
+# $1: pane, tab, project or restart. the project's last tab closes the project, the hidden one doesn't count.
+# $2: the pane, tab or project from the picker, else the popup's own
 # CLOSE_SAVE: path of close-save.lua, SAVE: resurrect's save script, both set by home/tmux.nix
-# the popup's own session: its TMUX variable names it, the key's format isn't expanded in a popup
-session="$(tmux display -p '#{session_id}')"
+mode="${1:-project}"
+target=()
+if [ -n "${2:-}" ]; then target=(-t "$2"); fi
+# without a target the popup's own: its TMUX variable names it, the key's format isn't expanded in a popup
+session="$(tmux display -p "${target[@]}" '#{session_id}')"
 name="$(tmux display -p -t "$session" '#{session_name}')"
+window="$(tmux display -p "${target[@]}" '#{window_id}')"
+pane="$(tmux display -p "${target[@]}" '#{pane_id}')"
+client=""
+if [ "$mode" = restart ]; then client="$(tmux display -p '#{client_name}')"; fi
+
+if [ "$mode" = tab ]; then
+  others="$(tmux list-windows -t "$session" -F "#{window_id}	#{window_name}" | awk -F '\t' -v w="$window" '$1 != w && $2 != "hidden"' | wc -l)"
+  [ "$others" -gt 0 ] || mode=project
+fi
 
 # nvim as a pure remote client: no config, no screen, no input.
 # in a terminal it prints setup codes into the answers
@@ -37,26 +51,54 @@ close_nvims() {
   done
 }
 
+# the panes that stop: one pane, its tab, its project, or every project for a restart
+case "$mode" in
+  pane) scope=(-t "$pane" -f "#{==:#{pane_id},$pane}") ;;
+  tab) scope=(-t "$window") ;;
+  project) scope=(-s -t "$session") ;;
+  restart) scope=(-a) ;;
+esac
+
 # nvims leave their address in their pane (@nvim, lua/config/panes.lua).
-# the possibly empty address last, read would merge two tabs in a row
+# the possibly empty address last, read would merge two tabs in a row.
+# a restart names the project in front, the list spans all of them
 unsaved=() working=() running=() socks=() stuck=()
-while IFS=$'\t' read -r pane command title sock; do
+while IFS=$'\t' read -r pane project command title sock; do
+  at=""
+  [ "$mode" = restart ] && at="$project: "
   if [ -n "$sock" ] && [ -S "$sock" ]; then
     socks+=("$sock")
     if ! nv 2 --server "$sock" --remote-expr 1 >/dev/null 2>&1; then
-      stuck+=("$title: nvim")
+      stuck+=("$at$title: nvim")
       continue
     fi
-    while IFS= read -r f; do [ -n "$f" ] && unsaved+=("$f"); done < <(unsaved_in "$sock")
+    while IFS= read -r f; do [ -n "$f" ] && unsaved+=("$at$f"); done < <(unsaved_in "$sock")
   elif [ "$command" = claude ]; then
-    if tmux capture-pane -p -t "$pane" | grep -q "esc to interrupt"; then working+=("$title"); fi
+    if tmux capture-pane -p -t "$pane" | grep -q "esc to interrupt"; then working+=("$at$title"); fi
   else
-    case "$command" in zsh | bash | sh | claude-pane) ;; *) running+=("$title: $command") ;; esac
+    case "$command" in zsh | bash | sh | claude-pane) ;; *) running+=("$at$title: $command") ;; esac
   fi
-done < <(tmux list-panes -s -t "$session" -F "#{pane_id}	#{pane_current_command}	#{pane_title}	#{@nvim}")
+done < <(tmux list-panes "${scope[@]}" -F "#{pane_id}	#{session_name}	#{pane_current_command}	#{pane_title}	#{@nvim}")
 
 # one sentence per line, 40 characters at most, the popup is about 44 columns wide on the phone
-report="close project $name?"$'\n\n'"its nvim, claude and shells stop."$'\n'"the claude chat stays saved."$'\n'"project in its folder opens it again."
+case "$mode" in
+  pane)
+    report="close pane $(tmux display -p -t "$pane" '#{pane_title}')?"$'\n\n'"its program stops."
+    verb=close
+    ;;
+  tab)
+    report="close tab $(tmux display -p -t "$window" '#{window_name}')?"$'\n\n'"its nvim, claude and shells stop."
+    verb=close
+    ;;
+  project)
+    report="close project $name?"$'\n\n'"its nvim, claude and shells stop."$'\n'"the claude chat stays saved."$'\n'"project in its folder opens it again."
+    verb=close
+    ;;
+  restart)
+    report="restart tmux?"$'\n\n'"every nvim, claude and shell stops."$'\n'"the projects come back on their own."$'\n'"the claude chats stay saved."
+    verb=restart
+    ;;
+esac
 list() {
   local t="$1"
   shift
@@ -70,22 +112,43 @@ list "these programs will stop:" "${running[@]}"
 report+=$'\n\n'"j/k to move, enter to pick, q to cancel."
 
 if [ ${#unsaved[@]} -gt 0 ]; then
-  opts=("cancel" "save all and close" "close without saving")
+  opts=("cancel" "save all and $verb" "$verb without saving")
 else
-  opts=("cancel" "close")
+  opts=("cancel" "$verb")
 fi
 
-# the kill and the save in one call, the server runs both even after this popup closed
-close() {
-  close_nvims
-  tmux kill-session -t "$session" \; run-shell -b "$SAVE quiet"
+# the kill and the save in one call, the server runs both even after this popup closed.
+# a restart saves first, while every nvim still runs so it comes back, then hands this
+# window to a command that stops the server, starts the service and attaches again.
+# no sessions left, so the service's own save on stop skips. the start waits until systemd
+# saw the stop, a start before that does nothing
+finish() {
+  case "$mode" in
+    pane)
+      close_nvims
+      tmux kill-pane -t "$pane" \; run-shell -b "$SAVE quiet"
+      ;;
+    tab)
+      close_nvims
+      tmux kill-window -t "$window" \; run-shell -b "$SAVE quiet"
+      ;;
+    project)
+      close_nvims
+      tmux kill-session -t "$session" \; run-shell -b "$SAVE quiet"
+      ;;
+    restart)
+      tmux run-shell "$SAVE quiet"
+      close_nvims
+      tmux detach-client -t "$client" -E "tmux kill-server; n=0; while systemctl --user is-active -q tmux-server && [ \$n -lt 50 ]; do sleep 0.1; n=\$((n + 1)); done; systemctl --user start tmux-server && { tmux attach -t '=$name' || tmux attach; }"
+      ;;
+  esac
 }
 
-choice="$(printf '%s\n' "${opts[@]}" | fzf --no-input --height=100% --border=none --layout=reverse --no-info --header="$report" \
+choice="$(printf '%s\n' "${opts[@]}" | fzf --no-input --cycle --height=100% --border=none --layout=reverse --no-info --header="$report" \
   --header-first --pointer='>' --bind 'j:down,k:up,l:down,h:up,q:abort')" || exit 0
 
 case "$choice" in
-  "save all and close")
+  "save all and $verb")
     # close-save.lua: "check" finds files changed on disk, "save" saves the rest and
     # answers with what it could not save
     lua() { nv 3 --server "$1" --remote-expr "luaeval('dofile(\"$CLOSE_SAVE\")(_A)', '$2')"; }
@@ -100,13 +163,13 @@ case "$choice" in
       fi
     done
     if [ ${#left[@]} -gt 0 ]; then
-      printf "couldn't save these, nothing closed:\n"
+      printf "couldn't save these, nothing stopped:\n"
       printf '  %s\n' "${left[@]}"
       printf '\neverything else is saved.\npress any key to close.'
       read -rsn1
       exit 0
     fi
-    close
+    finish
     ;;
-  close | "close without saving") close ;;
+  "$verb" | "$verb without saving") finish ;;
 esac

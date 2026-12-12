@@ -16,8 +16,14 @@ let
 
   project = script "project" [ pkgs.tmux pkgs.zoxide pkgs.systemd pkgs.coreutils ] "";
   claude-pane = script "claude-pane" [ pkgs.jq pkgs.coreutils ] "";
+  agent = script "agent" [ pkgs.tmux ] "";
+  editor = script "editor" [ pkgs.tmux pkgs.coreutils ] "";
+  shell = script "shell" [ pkgs.tmux ] "";
+  newproject = script "newproject" [ pkgs.yazi project pkgs.coreutils ] "";
   close = script "close" [ pkgs.tmux pkgs.neovim pkgs.fzf pkgs.coreutils ]
     "CLOSE_SAVE=${../configs/tmux/close-save.lua}\nSAVE=${resurrect}/save.sh\n";
+  tx = script "tx" [ pkgs.tmux pkgs.fzf pkgs.coreutils pkgs.gnugrep pkgs.systemd ]
+    "CLOSE=${lib.getExe close}\nNEWPROJECT=${lib.getExe newproject}\n";
 
   # every 5 minutes and when the server stops. skipped while no project is open,
   # so a failed restore doesn't overwrite the last save
@@ -57,6 +63,7 @@ in
     escapeTime = 10; # esc reaches nvim at once
     historyLimit = 50000;
     baseIndex = 1;
+    prefix = "C-a"; # twice sends ctrl+a to the program
     plugins = [
       {
         plugin = pkgs.tmuxPlugins.resurrect;
@@ -68,9 +75,20 @@ in
       }
     ];
     extraConfig = builtins.readFile ../configs/tmux/tmux.conf + ''
+      # no prefix ctrl+l for the program's clear screen, clear does it
+      set -g @vim_navigator_prefix_mapping_clear_screen ""
       run-shell ${navigator}/vim-tmux-navigator.tmux
-      # lists unsaved nvim files, a working claude and running programs, then asks
-      bind Q display-popup -E -w 70% -h 60% ${lib.getExe close}
+      # each lists unsaved nvim files, a working claude and running programs, then asks
+      bind -N "close the pane" x display-popup -E -w 70% -h 60% "${lib.getExe close} pane"
+      bind -N "close the tab, the last one closes the project" X display-popup -E -w 70% -h 60% "${lib.getExe close} tab"
+      bind -N "close the project" Q display-popup -E -w 70% -h 60% "${lib.getExe close} project"
+      bind -N "restart tmux, the projects come back" R display-popup -E -w 70% -h 80% "${lib.getExe close} restart"
+      bind -N "projects: l opens, h folds, x closes" p display-popup -E -w 60% -h 70% ${lib.getExe tx}
+      # a floating pane, not a popup: yazi's terminal questions get no answer in a popup, it then waits 5s to quit
+      bind -N "new project: yazi, walk into it, q opens it, esc cancels" t new-pane -c "#{pane_current_path}" -x 90% -y 90% -X 5% -Y 5% ${lib.getExe newproject}
+      bind -N "claude, shows or hides it like space ac in nvim" a run-shell "${lib.getExe agent} '#{session_id}' '#{pane_id}' '#{session_path}'"
+      bind -N "editor: goes to nvim, starts it again if quit" e run-shell "${lib.getExe editor} '#{session_id}' '#{pane_id}' '#{session_path}'"
+      bind -N "the project's shell, shows or hides it like space S in nvim" s run-shell "${lib.getExe shell} '#{session_id}' '#{pane_id}' '#{session_path}'"
     '';
   };
 
@@ -107,7 +125,12 @@ in
     Install.WantedBy = [ "timers.target" ];
   };
 
-  home.packages = [ project claude-pane ];
+  home.packages = [ project claude-pane tx ];
+
+  # plain tmux opens the picker, so no server starts outside the service
+  programs.zsh.initContent = ''
+    tmux() { if [ $# -eq 0 ]; then tx; else command tmux "$@"; fi; }
+  '';
 
   # nvim half of the navigator, loaded by path like mkdp in nvim.nix
   xdg.dataFile."nvim/tmux-navigation".source = navigator;

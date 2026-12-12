@@ -7,7 +7,7 @@ TODO and testing at the top just mirror the [!] and [?] items. ideas is the tagg
 refs: https://niri-wm.github.io/niri/ (wiki, important software and nvidia pages)
 
 ## TODO:
-- [!] the stack rethink comes first, its priority list is "next up" in ~/stack-plan/stack.md (niri + ashell, ghostty, nvim as an ide, zoxide)
+- [!] the stack rethink comes first, its priority list is "next up" in ~/Projects/stack-plan/stack.md (niri + ashell, ghostty, nvim as an ide, zoxide)
 - [!] surface kernel still compiles locally, ~2h whenever it changes. next up a weekly ci job that caches it, details in the builds section.
 - [ ] discord (vesktop) screenshare still a bit buggy, wayland screencast portal/pipewire, details in the gaming section.
 
@@ -32,13 +32,13 @@ refs: https://niri-wm.github.io/niri/ (wiki, important software and nvidia pages
 
 bigger questions about the shape of the setup, minimal may have gone too far. research first, this is a rebuild not a package add.
 - [ ] launcher: fuzzel is thin. see what a fuller one gives (calc, emoji, file search, window switch) and whether it earns the weight
-- [!] pdf and images: tracked in ~/stack-plan/stack.md next up (pdf viewer with buttons, quick image edits)
+- [!] pdf and images: tracked in ~/Projects/stack-plan/stack.md next up (pdf viewer with buttons, quick image edits)
 - [x] tiling itself: niri replaced sway, smoother and more stable here. sway stack removed 2026-11-28
 - [ ] judge the above as one build, not app by app, that's the whole point of asking
 
 ## niri + ashell:
 
-tracked in ~/stack-plan/stack.md, "next up" and the niri trial log.
+tracked in ~/Projects/stack-plan/stack.md, "next up" and the niri trial log.
 
 ## polish:
 
@@ -76,7 +76,7 @@ tracked in ~/stack-plan/stack.md, "next up" and the niri trial log.
 - [ ] ultra lategame: pi harness, ponytail/caveman, maybe open LLM, huge optimizations
 
 ### nvim, to explore later:
-- [ ] snacks.nvim with image on (part of "nvim as the ide" in ~/stack-plan/stack.md), needs ghostty or kitty. per feature extras: gs (pdf), tectonic or pdflatex (latex math), mmdc (mermaid), treesitter grammars for images inside docs (latex, typst, html, css)
+- [ ] snacks.nvim with image on (part of "nvim as the ide" in ~/Projects/stack-plan/stack.md), needs ghostty or kitty. per feature extras: gs (pdf), tectonic or pdflatex (latex math), mmdc (mermaid), treesitter grammars for images inside docs (latex, typst, html, css)
 - [ ] gitsigns: git gutter signs, stage/reset/navigate hunks, inline blame, complements lazygit's commit view
 - [ ] mini.surround: add/change/delete the pair around text, manual so not aggressive
 - [ ] treesitter-textobjects: function/class/argument motions, source matched from nix like the grammars
@@ -122,7 +122,7 @@ cleanup nix doesn't handle on its own.
 
 ## home-manager:
 
-- [ ] nvim as the ide: file tree, agent chat, toggled terminal, previews. plan in ~/stack-plan/stack.md, next up 15
+- [ ] nvim as the ide: file tree, agent chat, toggled terminal, previews. plan in ~/Projects/stack-plan/stack.md, next up 15
 - [ ] remaining ssh work (tunnel/jump hosts, per secrets.md). remote resilience: tmux for session persistence, mosh on top only for flaky/roaming links (needs a udp port open), pair mosh with tmux not zellij.
 
 ## secrets:
@@ -204,11 +204,11 @@ not committed. pull one up into a section above when it's worth doing.
 - [ ] firewall, confirm what's open
 - [ ] systemd-boot configurationLimit so the boot menu stops growing
 - [ ] scheduled backups (restic or borg), nothing protected now
-- [!] dns, vpn, ssh server: tracked under "later" in ~/stack-plan/stack.md next up
+- [!] dns, vpn, ssh server: tracked under "later" in ~/Projects/stack-plan/stack.md next up
 - [ ] btrfs/zfs snapshots if the filesystem supports it
 - [ ] printing + scanning if the need ever comes up
 - [ ] monitor color/icc profiles
-- [ ] apparmor, tighter polkit rules. secure boot moved to the research list of ~/stack-plan/stack.md
+- [ ] apparmor, tighter polkit rules. secure boot moved to the research list of ~/Projects/stack-plan/stack.md
 - [ ] ntp/clock format
 - [ ] disable the pc speaker beep
 - [ ] hdr, parked, check niri's state before picking it up

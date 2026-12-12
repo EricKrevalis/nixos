@@ -18,7 +18,11 @@ in
       copy-on-select = false;
       middle-click-action = "ignore";
       # ctrl+enter goes to the program, fullscreen is niri's Mod+Shift+F.
-      keybind = [ "ctrl+enter=unbind" ];
+      # ctrl+shift+j goes to tmux, it moves panes there.
+      keybind = [
+        "ctrl+enter=unbind"
+        "ctrl+shift+j=unbind"
+      ];
     };
   };
 
