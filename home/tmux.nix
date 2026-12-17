@@ -20,7 +20,7 @@ let
   editor = script "editor" [ pkgs.tmux pkgs.coreutils ] "";
   shell = script "shell" [ pkgs.tmux ] "";
   newproject = script "newproject" [ pkgs.yazi project pkgs.coreutils ] "";
-  close = script "close" [ pkgs.tmux pkgs.neovim pkgs.fzf pkgs.coreutils ]
+  close = script "close" [ pkgs.tmux pkgs.neovim pkgs.fzf pkgs.coreutils pkgs.systemd ]
     "CLOSE_SAVE=${../configs/tmux/close-save.lua}\nSAVE=${resurrect}/save.sh\n";
   tx = script "tx" [ pkgs.tmux pkgs.fzf pkgs.coreutils pkgs.gnugrep pkgs.systemd ]
     "CLOSE=${lib.getExe close}\nNEWPROJECT=${lib.getExe newproject}\n";

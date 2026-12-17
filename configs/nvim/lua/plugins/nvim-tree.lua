@@ -10,6 +10,7 @@ return {
     update_focused_file = { enable = true }, -- tree jumps to the open file
     filters = { dotfiles = false, git_ignored = false },
     filesystem_watchers = { enable = true }, -- files an agent creates show up on their own
+    actions = { change_dir = { restrict_above_cwd = true } }, -- tree root never goes above nvim's cwd, the project root
     on_attach = function(bufnr)
       local api = require("nvim-tree.api")
       api.config.mappings.default_on_attach(bufnr)
