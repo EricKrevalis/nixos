@@ -96,7 +96,6 @@ in
     Unit = {
       Description = "hourly check for smartd warnings";
       PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
     };
     Timer = {
       OnActiveSec = "1min";
