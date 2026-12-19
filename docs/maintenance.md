@@ -78,6 +78,18 @@ these are not pulled by `nix flake update`.
   always with `-n`. without it the updater merges the overrides into `user.js`, nix then appends them a second time.
   details in `docs/firefox.md`.
 
+## ssd health
+
+smartd (`modules/storage.nix`) watches every drive: new errors or a lower spare go to the journal and a wall message.
+long self-test on the 1st of each month at 03:00, a missed one runs after the next boot.
+warnings not cleared yet pop up in red a minute after login and every full hour (`home/disk-health.nix`).
+a click on the popup opens them with a clear prompt, no is the default. `disk-health` shows the same prompt by hand.
+
+```
+journalctl -u smartd
+sudo nix shell nixpkgs#smartmontools -c smartctl -x /dev/nvme0
+```
+
 ## don't
 
 - no imperative upgrades: `nix-env -u`, `nix-channel --update`. they break the declarative model, the flake ignores channels.

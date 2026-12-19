@@ -15,7 +15,7 @@ in
       # the service stays up with no window, so the next window opens at once.
       quit-after-last-window-closed = false;
       # no auto copy of a selection, no middle-click paste.
-      copy-on-select = false;
+      copy-on-select = "none";
       middle-click-action = "ignore";
       # ctrl+enter goes to the program, fullscreen is niri's Mod+Shift+F.
       # ctrl+shift+j goes to tmux, it moves panes there.

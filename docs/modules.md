@@ -8,9 +8,9 @@ what each file holds and where new things go.
 - `boot.nix`: systemd-boot.
 - `network.nix`: hostname, NetworkManager, openssh (keys only, user eric only, closed on the lan, reachable over tailscale). phone access in `docs/phone.md`.
 - `locale.nix`: timezone plus the en_US/en_DK/en_IE locale split.
-- `session.nix`: the session. tty autologin, niri launch via `loginShellInit` (`niri-session`), the niri module (its portals: gnome for screen capture, gtk for the rest), xwayland-satellite, hardware.graphics, soteria polkit agent, swaylock pam, speech-dispatcher off. also declares the launch hook (`host.sessionPreExec`) the nvidia module fills.
+- `session.nix`: the session. tty autologin, niri launch via `loginShellInit` (`niri-session`), the niri module (its portals: gnome for screen capture, gtk for the rest), xwayland-satellite, hardware.graphics, soteria polkit agent, swaylock pam, speech-dispatcher off, `NIXOS_SPEECH=False` so vesktop doesn't try it. also declares the launch hook (`host.sessionPreExec`) the nvidia module fills.
 - `audio.nix`: pipewire stack, bluetooth.
-- `storage.nix`: thunar plus volman and archive plugins, gvfs, tumbler, udisks2, fwupd toggle (off).
+- `storage.nix`: thunar plus volman and archive plugins, gvfs, tumbler, udisks2, smartd (monthly long self-test), fwupd toggle (off).
 - `fonts.nix`: the explicit font set, default packages off.
 - `stylix.nix`: system-wide theming from the gruvbox-material-dark-medium bundle, pinned fonts. keeps the scheme package out of gc.
 - `packages.nix`: system packages (core cli, desktop tooling, global toolchains) and the nixpkgs config.
@@ -37,6 +37,7 @@ the exceptions that bundle a bit more:
 - `niri.nix`: generates `~/.config/niri/config.kdl`. includes the hand-written `configs/niri/config.kdl`, adds the named workspaces, stylix border colors, cursor, startup programs, then the host's `host.niriConfig`. declares `host.persistentWorkspaces`, the workspace map a host fills in its `home.nix` next to the monitor layout.
 - `ashell.nix`: the bar and notification daemon, patched (`modules/patches/ashell-niri-workspaces.patch`, see `docs/maintenance.md`). config built from `configs/ashell/config.toml` plus the stylix colors (ashell has no include), changes need nrs. workspace pills base0A on every monitor, background base00 at 60% brightness so the bar sits darker than the windows.
 - `login-watch.nix`: a notification for every remote login, from logind's session signals.
+- `disk-health.nix`: red popup for smartd warnings not cleared yet, a minute after login and every full hour. a click opens them with a clear prompt (`disk-health`).
 - `nvim.nix`: the editor tooling (grammars, lsp servers, formatters), the lua config is an out-of-store symlink to `configs/nvim`.
 
 ## home/optional/ (toggled)

@@ -25,6 +25,8 @@
     environment.systemPackages = [ pkgs.xwayland-satellite ];
     # the graphical-desktop base turns on speech-dispatcher, it drags in 700+ MiB of tts voices.
     services.speechd.enable = false;
+    # discord clients (vesktop) try speech-dispatcher unless False, with speechd off each start dumps core.
+    environment.sessionVariables.NIXOS_SPEECH = "False";
 
     services.getty.autologinUser = settings.username;
     environment.loginShellInit = ''

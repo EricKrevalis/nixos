@@ -17,6 +17,7 @@
     ./swaylock.nix # screen lock
     ./sunsetr.nix # night light
     ./login-watch.nix # notification on every remote login
+    ./disk-health.nix # hourly red popup for smartd warnings, cleared at a prompt
     ./firefox.nix # default browser
     ./zathura.nix # pdf and epub reader
     ./mpv.nix # media player
