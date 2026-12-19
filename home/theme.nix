@@ -32,5 +32,6 @@
     blender.enable = false;
     forge.enable = false; # gnome tiling extension
     gdu.enable = false;
+    river.enable = false; # stylix still sets the old hm river option, warns on every eval
   };
 }
