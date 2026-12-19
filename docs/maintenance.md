@@ -119,6 +119,15 @@ sudo nix-env -p /nix/var/nix/profiles/system --delete-generations <n>
 sudo nix-collect-garbage
 ```
 
+the boot menu shows only the 10 newest generations. an older one that still exists, switched to by number:
+
+```
+sudo nix-env -p /nix/var/nix/profiles/system --switch-generation <n>
+sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot
+```
+
+`boot` makes it the default at the next start, `switch` instead activates it right away.
+
 home-manager runs as a nixos module, its generations ride along with the system ones. the sweep above covers them.
 there's no `home-manager` command installed, nothing separate to clean.
 
@@ -147,7 +156,7 @@ the commands below only look, none of them delete anything.
 | home-manager backups | `*.backup` files, left when home-manager replaced a file that was already there. some games name their saves `.backup` too, check the path first |
 | steam | proton prefixes (a windows folder per game, saves can live there) and shader caches of uninstalled games, in `~/.local/share/Steam/steamapps` and any extra library folder |
 | podman | images, containers, volumes |
-| `/boot` | one boot entry per system generation, the generation sweep above clears them |
+| `/boot` | boot entries of the 10 newest generations only (configurationLimit in `modules/boot.nix`), older entries go on the next rebuild |
 | journal | systemd logs |
 
 ```

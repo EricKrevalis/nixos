@@ -198,7 +198,7 @@ not committed. pull one up into a section above when it's worth doing.
 - [x] fstrim for ssd health, on by default in nixos, see docs/hardware.md
 - [x] swap and an out of memory guard: 8 GiB swap file + zswap + systemd-oomd on user slices (modules/memory.nix)
 - [ ] firewall, confirm what's open
-- [ ] systemd-boot configurationLimit so the boot menu stops growing
+- [x] systemd-boot configurationLimit so the boot menu stops growing, 10 newest generations (modules/boot.nix)
 - [ ] scheduled backups (restic or borg), nothing protected now
 - [!] dns, vpn, later. ssh server done, see docs/phone.md
 - [ ] btrfs/zfs snapshots if the filesystem supports it
