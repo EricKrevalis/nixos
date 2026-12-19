@@ -13,7 +13,7 @@ after any `nrs` or `nrb`:
 - bluetooth connects to the speaker
 - screenshot: `Shift+Print`, select a region, satty opens
 - cliphist: `Mod+c` shows history
-- goxlr-utility daemon running (desktop): `systemctl --user status goxlr-utility`
+- goxlr-utility daemon running (desktop), its icon in the tray: `systemctl --user status 'app-goxlr\x2ddaemon@autostart'`
 - gaming when relevant: steam opens, gamemode active under a game
 
 ## updating

@@ -19,7 +19,18 @@
     unrar # rar extraction backend (nonfree)
     unzip # zip extraction
     zip # zip creation
-    mullvad-browser # second browser, hardened out of the box, firefox stays the default
+    # second browser, hardened out of the box, firefox stays the default.
+    # wrapped like nixpkgs' firefox: one profile across updates and rollbacks, not one per store path.
+    (symlinkJoin {
+      name = "mullvad-browser";
+      paths = [ mullvad-browser ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/mullvad-browser \
+          --set MOZ_LEGACY_PROFILES 1 \
+          --set MOZ_ALLOW_DOWNGRADE 1
+      '';
+    })
     btop # resource monitor tui, themed config in home/btop.nix
     cliphist # clipboard history, the watcher and picker keybind are home-side
     claude-code

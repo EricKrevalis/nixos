@@ -13,6 +13,7 @@
   # services.printing.enable = true; # no printer on this machine, uncomment to add one
 
   # daemon for the goxlr, mic gain/type/routing, the device holds no usable config on its own.
+  # started at login by the module's xdg autostart entry, niri.service pulls in the autostart target.
   services.goxlr-utility.enable = true;
 
   # internal drives, always present on this machine.

@@ -5,10 +5,7 @@
   # DP-1     = Zowie XL    (sn EBM2M00765SL0)  middle, 240Hz (main)
   # DP-2     = BenQ RL2455 (sn S4D05178SL0)    right,  60Hz
   # DP-1 pinned at 0,0, xwayland fullscreen cursor confinement breaks on non-origin outputs. DP-1 focused at startup.
-  # goxlr-daemon starts here, xdg autostart is a gnome/kde thing.
   host.niriConfig = ''
-    spawn-at-startup "goxlr-daemon"
-
     output "HDMI-A-1" {
         mode "1920x1080@60.000"
         position x=-1920 y=0
